@@ -1,0 +1,322 @@
+{
+  "dataset_crudo": {
+    "total_archivos": 1269,
+    "total_anotaciones": 9283,
+    "radiografias_unicas": 655,
+    "archivos_duplicados_eliminados": 614,
+    "cajas_degeneradas_eliminadas": 4,
+    "total_rois_validos": 4666,
+    "num_caracteristicas": 45
+  },
+  "clases": {
+    "Cavity": {
+      "total": 313,
+      "pct": 6.71,
+      "train": 251,
+      "test": 62
+    },
+    "Fillings": {
+      "total": 3054,
+      "pct": 65.45,
+      "train": 2443,
+      "test": 611
+    },
+    "Impacted Tooth": {
+      "total": 254,
+      "pct": 5.44,
+      "train": 203,
+      "test": 51
+    },
+    "Implant": {
+      "total": 1045,
+      "pct": 22.4,
+      "train": 836,
+      "test": 209
+    }
+  },
+  "particion": {
+    "train_n": 3733,
+    "train_pct": 80.0,
+    "train_radiografias": 520,
+    "test_n": 933,
+    "test_pct": 20.0,
+    "test_radiografias": 135,
+    "solapamiento_pacientes": 0
+  },
+  "pca_var_exp": [
+    23.43,
+    16.63
+  ],
+  "hiperparametros": {
+    "dt": {
+      "criterion": "gini",
+      "max_depth": 9,
+      "min_samples_leaf": 8,
+      "n_leaves": 111,
+      "gini_best_cv": 0.7671,
+      "entropy_best_cv": 0.7627
+    },
+    "rf": {
+      "n_estimators": 300,
+      "criterion": "gini",
+      "max_depth": 16,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt"
+    },
+    "mlp": {
+      "hidden_layer_sizes": [
+        64,
+        32
+      ],
+      "activation": "relu",
+      "solver": "adam",
+      "alpha": 0.001,
+      "n_iter": 50,
+      "final_loss": 0.1286,
+      "best_val_score": 0.9
+    }
+  },
+  "comparativa_global": [
+    {
+      "Modelo": "Árbol de Decisión",
+      "Accuracy Train": 0.9103,
+      "Accuracy Test": 0.8414,
+      "Precision (Macro)": 0.7827,
+      "Recall (Macro)": 0.756,
+      "F1-score (Macro)": 0.7681,
+      "Precision (Weighted)": 0.8391,
+      "Recall (Weighted)": 0.8414,
+      "F1-score (Weighted)": 0.8397
+    },
+    {
+      "Modelo": "Random Forest",
+      "Accuracy Train": 0.9906,
+      "Accuracy Test": 0.8896,
+      "Precision (Macro)": 0.8692,
+      "Recall (Macro)": 0.8042,
+      "F1-score (Macro)": 0.8338,
+      "Precision (Weighted)": 0.8887,
+      "Recall (Weighted)": 0.8896,
+      "F1-score (Weighted)": 0.8873
+    },
+    {
+      "Modelo": "Red Neuronal (MLP)",
+      "Accuracy Train": 0.9357,
+      "Accuracy Test": 0.9121,
+      "Precision (Macro)": 0.8933,
+      "Recall (Macro)": 0.8406,
+      "F1-score (Macro)": 0.8641,
+      "Precision (Weighted)": 0.9107,
+      "Recall (Weighted)": 0.9121,
+      "F1-score (Weighted)": 0.9104
+    }
+  ],
+  "reportes_por_clase": {
+    "Árbol de Decisión": {
+      "Cavity": {
+        "precision": 0.7358,
+        "recall": 0.629,
+        "f1-score": 0.6783,
+        "support": 62.0
+      },
+      "Fillings": {
+        "precision": 0.8762,
+        "recall": 0.9034,
+        "f1-score": 0.8896,
+        "support": 611.0
+      },
+      "Impacted Tooth": {
+        "precision": 0.7308,
+        "recall": 0.7451,
+        "f1-score": 0.7379,
+        "support": 51.0
+      },
+      "Implant": {
+        "precision": 0.7879,
+        "recall": 0.7464,
+        "f1-score": 0.7666,
+        "support": 209.0
+      }
+    },
+    "Random Forest": {
+      "Cavity": {
+        "precision": 0.7963,
+        "recall": 0.6935,
+        "f1-score": 0.7414,
+        "support": 62.0
+      },
+      "Fillings": {
+        "precision": 0.8955,
+        "recall": 0.9542,
+        "f1-score": 0.9239,
+        "support": 611.0
+      },
+      "Impacted Tooth": {
+        "precision": 0.8889,
+        "recall": 0.7843,
+        "f1-score": 0.8333,
+        "support": 51.0
+      },
+      "Implant": {
+        "precision": 0.8962,
+        "recall": 0.7847,
+        "f1-score": 0.8367,
+        "support": 209.0
+      }
+    },
+    "Red Neuronal (MLP)": {
+      "Cavity": {
+        "precision": 0.8367,
+        "recall": 0.6613,
+        "f1-score": 0.7387,
+        "support": 62.0
+      },
+      "Fillings": {
+        "precision": 0.9227,
+        "recall": 0.9574,
+        "f1-score": 0.9398,
+        "support": 611.0
+      },
+      "Impacted Tooth": {
+        "precision": 0.9184,
+        "recall": 0.8824,
+        "f1-score": 0.9,
+        "support": 51.0
+      },
+      "Implant": {
+        "precision": 0.8955,
+        "recall": 0.8612,
+        "f1-score": 0.878,
+        "support": 209.0
+      }
+    }
+  },
+  "mlp_balanceado": {
+    "accuracy": 0.881,
+    "f1_macro": 0.8277,
+    "f1_weighted": 0.8839,
+    "por_clase": {
+      "Cavity": {
+        "precision": 0.6711,
+        "recall": 0.8226,
+        "f1-score": 0.7391,
+        "support": 62.0
+      },
+      "Fillings": {
+        "precision": 0.9554,
+        "recall": 0.8773,
+        "f1-score": 0.9147,
+        "support": 611.0
+      },
+      "Impacted Tooth": {
+        "precision": 0.7188,
+        "recall": 0.902,
+        "f1-score": 0.8,
+        "support": 51.0
+      },
+      "Implant": {
+        "precision": 0.8147,
+        "recall": 0.9043,
+        "f1-score": 0.8571,
+        "support": 209.0
+      }
+    }
+  },
+  "matrices_confusion": {
+    "Árbol de Decisión": [
+      [
+        39,
+        16,
+        6,
+        1
+      ],
+      [
+        11,
+        552,
+        7,
+        41
+      ],
+      [
+        3,
+        10,
+        38,
+        0
+      ],
+      [
+        0,
+        52,
+        1,
+        156
+      ]
+    ],
+    "Random Forest": [
+      [
+        43,
+        17,
+        2,
+        0
+      ],
+      [
+        7,
+        583,
+        2,
+        19
+      ],
+      [
+        4,
+        7,
+        40,
+        0
+      ],
+      [
+        0,
+        44,
+        1,
+        164
+      ]
+    ],
+    "Red Neuronal (MLP)": [
+      [
+        41,
+        19,
+        1,
+        1
+      ],
+      [
+        4,
+        585,
+        2,
+        20
+      ],
+      [
+        3,
+        3,
+        45,
+        0
+      ],
+      [
+        1,
+        27,
+        1,
+        180
+      ]
+    ]
+  },
+  "top10_features": {
+    "razon_bordes_vh": 7.97,
+    "ori_0": 7.43,
+    "pct_muy_radiopaco": 7.23,
+    "diff_centro_borde": 6.68,
+    "pct_radiopaco": 4.81,
+    "ori_90": 4.77,
+    "relacion_aspecto": 4.74,
+    "alto_px": 4.35,
+    "p90_gris": 3.04,
+    "dist_centro_x": 2.94
+  },
+  "correlaciones_destacadas": {
+    "media_gris_vs_pct_radiopaco": 0.72,
+    "glcm_contraste_vs_glcm_homogeneidad": -0.27,
+    "std_gris_vs_grad_media": 0.65
+  }
+}

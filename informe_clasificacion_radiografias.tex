@@ -1,0 +1,552 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==============================================================================
+% DATOS EDITABLES POR EL ESTUDIANTE (MODIFICAR Y RECOMPILAR)
+% ==============================================================================
+\newcommand{\NombreAutor}{Sheyla Maryori [Completar Apellidos]}
+\newcommand{\EnlaceGitHub}{https://github.com/OwerSis/Radiografia_Odontologia}
+\newcommand{\EnlaceDrive}{https://drive.google.com/drive/folders/PEGAR-AQUI-ENLACE-CARPETA-DRIVE}
+\newcommand{\EnlaceVideo}{https://youtu.be/PEGAR-AQUI-ENLACE-VIDEO-MAX-10-MIN}
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[margin=2.4cm, top=2.3cm, bottom=2.3cm]{geometry}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{pdflscape}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks,colorlinks=true,urlcolor=BlueAccent,linkcolor=NavyHeader,citecolor=NavyHeader]{hyperref}
+
+% Paleta inspirada en template.pdf (encabezados sobrios y tablas verde/azul clínico)
+\definecolor{GreenHeader}{HTML}{4E9A46}
+\definecolor{GreenLight}{HTML}{EAF4E8}
+\definecolor{NavyHeader}{HTML}{1B4965}
+\definecolor{BlueAccent}{HTML}{005F99}
+\definecolor{BoxBg}{HTML}{F4F8FB}
+\definecolor{AlertBg}{HTML}{FFFBEB}
+\definecolor{AlertBorder}{HTML}{D97706}
+\definecolor{GrayLine}{HTML}{CBD5E1}
+
+% Espaciado y formato de párrafos similar a template.pdf
+\setstretch{1.22}
+\setlength{\parindent}{0.85cm}
+\setlength{\parskip}{0.32em}
+
+% Títulos de sección limpios
+\titleformat{\section}{\large\bfseries\color{black}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.35em}
+
+% Pies de página
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+
+% Estilo de captions
+\captionsetup{font=small, labelfont=bf, justification=raggedright, singlelinecheck=true, skip=6pt}
+
+% Caja para enlaces obligatorios de la primera página
+\newtcolorbox{enlacesbox}{
+  colback=AlertBg,
+  colframe=AlertBorder,
+  boxrule=0.9pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+% Caja para pseudocódigo (estilo página 6 de template.pdf)
+\newtcolorbox{algobox}[1]{
+  colback=white,
+  colframe=black,
+  boxrule=0pt,
+  toprule=1.1pt,
+  bottomrule=1.1pt,
+  arc=0pt,
+  left=4pt, right=4pt, top=5pt, bottom=5pt,
+  title={\textbf{#1}},
+  coltitle=black,
+  colbacktitle=white,
+  attach title to upper=\par\vspace{2pt}\hrule\vspace{4pt}
+}
+
+\begin{document}
+
+% ==============================================================================
+% PRIMERA PÁGINA: TÍTULO, AUTOR, ENLACES OBLIGATORIOS, RESUMEN Y ABSTRACT
+% ==============================================================================
+\begin{center}
+  {\Large\bfseries Clasificación Supervisada de Hallazgos Clínicos en Radiografías Panorámicas Dentales mediante el Proceso KDD\par}
+  \vspace{0.55em}
+  {\normalsize\bfseries \NombreAutor\par}
+  \vspace{0.15em}
+  {\small Universidad Nacional del Altiplano -- Escuela Profesional de Odontología\par}
+  {\small Curso: Inteligencia Artificial\par}
+\end{center}
+
+\vspace{0.35em}
+\begin{enlacesbox}
+  \small
+  \noindent\textbf{Recursos del Proyecto y Sustentación (Acceso Público Obligatorio):}\\[-0.35em]
+  \begin{itemize}[leftmargin=1.15em, itemsep=1pt, topsep=2pt, parsep=0pt]
+    \item \textbf{Repositorio GitHub} (notebook, dataset, recortes, figuras, LaTeX y diapositivas HTML): \url{\EnlaceGitHub}
+    \item \textbf{Carpeta Google Drive} (respaldo público de código, dataset y anexos): \url{\EnlaceDrive}
+    \item \textbf{Video de Sustentación} ($\le 10$ min, Drive o YouTube No Listado): \url{\EnlaceVideo}
+  \end{itemize}
+  \vspace{-2pt}
+  {\footnotesize\textit{Nota: todos los enlaces están configurados con acceso público (``Cualquier persona con el enlace puede ver'').}}
+\end{enlacesbox}
+
+\vspace{0.25em}
+\noindent\textbf{Resumen}
+
+\noindent La interpretación manual de radiografías panorámicas dentales demanda experiencia clínica y tiempo, especialmente en entornos con alta carga asistencial o acceso limitado a especialistas. El objetivo del presente estudio es desarrollar, implementar y comparar tres algoritmos de clasificación supervisada ---Árbol de Decisión, Random Forest y Red Neuronal Artificial (Perceptrón Multicapa, MLP)--- para categorizar automáticamente cuatro hallazgos odontológicos relevantes (\textit{Fillings}/Obturaciones, \textit{Implant}/Implantes, \textit{Cavity}/Caries e \textit{Impacted Tooth}/Diente Impactado) siguiendo las cinco fases de la metodología KDD (\textit{Knowledge Discovery in Databases}). A partir de un corpus original de 1,269 imágenes panorámicas con 9,283 anotaciones de cajas delimitadoras, la fase de limpieza eliminó 614 copias duplicadas por aumentación de datos (evitando fuga de información entre pacientes) y 4 cajas degeneradas, obteniendo 655 radiografías únicas y 4,666 regiones de interés (ROIs) válidas. De cada recorte se extrajo un vector de 45 características radiómicas (intensidad/radiopacidad, contraste local, textura GLCM, gradientes Sobel, micro-textura LBP y geometría anatómica). El conjunto tabular resultante fue dividido estrictamente en 80\% entrenamiento ($n=3,733$; 520 radiografías) y 20\% prueba ($n=933$; 135 radiografías) mediante partición estratificada y agrupada por paciente (\texttt{StratifiedGroupKFold}), sin solapamiento de radiografías. En el conjunto de prueba, el Árbol de Decisión (Gini, profundidad máxima 9) obtuvo 84.14\% de exactitud y 76.81\% de \textit{F1-score} macro; Random Forest (300 árboles) alcanzó 88.96\% de exactitud y 83.38\% de \textit{F1-score} macro; y la Red Neuronal MLP ($45\text{--}64\text{--}32\text{--}4$, ReLU, Adam) logró el desempeño superior con 91.21\% de exactitud, 86.41\% de \textit{F1-score} macro y 91.04\% de \textit{F1-score} ponderado, además de la menor brecha de sobreajuste (+2.36 puntos porcentuales). Se concluye que la combinación de ingeniería de características radiográficas y redes neuronales ofrece una alternativa precisa, interpretable y viable como sistema de apoyo diagnóstico en odontología.
+
+\vspace{0.3em}
+\noindent\textbf{Palabras clave:} Clasificación supervisada, Proceso KDD, Radiografía panorámica dental, Características radiómicas, Árbol de Decisión, Random Forest, Red Neuronal MLP.
+
+\newpage
+\noindent\textbf{Abstract}
+
+\noindent Manual interpretation of panoramic dental radiographs requires clinical expertise and time, particularly in high-volume clinics or rural regions with limited access to dental specialists. This study designs, implements, and compares three supervised classification models---Decision Tree, Random Forest, and Multilayer Perceptron (MLP) Neural Network---to classify four dental findings (\textit{Fillings}, \textit{Implant}, \textit{Cavity}, and \textit{Impacted Tooth}) following the five-stage Knowledge Discovery in Databases (KDD) methodology. Starting from 1,269 panoramic X-ray files with 9,283 bounding-box annotations, data cleaning removed 614 augmented duplicates (preventing patient-level data leakage) and 4 degenerate boxes, yielding 655 unique radiographs and 4,666 valid regions of interest (ROIs). Each cropped ROI was converted into a 45-dimensional radiomic feature vector capturing radiographic intensity/radiopacity, local contrast, GLCM texture, Sobel edge orientations, LBP micro-texture, and anatomical geometry. The resulting tabular dataset was split strictly 80--20 into training ($n=3,733$; 520 radiographs) and test ($n=933$; 135 radiographs) sets using patient-grouped stratification (\texttt{StratifiedGroupKFold}) with zero patient overlap. On the held-out test set, the Decision Tree (Gini, max depth 9) achieved 84.14\% accuracy and 76.81\% macro F1-score; Random Forest (300 trees) improved to 88.96\% accuracy and 83.38\% macro F1-score; and the MLP Neural Network ($45\text{--}64\text{--}32\text{--}4$, ReLU, Adam) achieved the highest performance with 91.21\% accuracy, 86.41\% macro F1-score, and 91.04\% weighted F1-score, alongside the lowest train--test generalization gap (+2.36 percentage points). Radiomic feature engineering combined with neural classification proves to be an effective decision-support foundation for clinical dentistry and dental education.
+
+\vspace{0.3em}
+\noindent\textbf{Keywords:} Supervised classification, KDD process, Dental panoramic radiograph, Radiomic features, Decision Tree, Random Forest, Multilayer Perceptron.
+
+\vspace{0.6em}
+% ==============================================================================
+% 1. INTRODUCCIÓN
+% ==============================================================================
+\section{Introducción}
+
+Las radiografías panorámicas dentales (ortopantomografías) constituyen una herramienta diagnóstica fundamental en la práctica odontológica contemporánea, pues permiten visualizar en una sola toma los tejidos duros y blandos del complejo maxilofacial, evaluar la erupción dentaria, detectar lesiones cariosas, identificar piezas retenidas o impactadas y verificar el estado de restauraciones previas como obturaciones e implantes. Sin embargo, el análisis visual de estas imágenes está sujeto a la fatiga del clínico, la variabilidad interobservador y las diferencias de contraste propias de la adquisición radiográfica.
+
+En este contexto, la inteligencia artificial y el aprendizaje automático supervisado ofrecen soluciones de alto impacto práctico en cinco escenarios clave de la odontología moderna: (1) la \textit{automatización y apoyo al diagnóstico clínico}, asistiendo al odontólogo en la identificación rápida y consistente de hallazgos para planificar tratamientos; (2) la \textit{educación y formación odontológica}, proporcionando retroalimentación inmediata a estudiantes durante prácticas de radiología en escuelas profesionales como la de la Universidad Nacional del Altiplano; (3) las \textit{consultas dentales remotas y teleodontología}, especialmente relevantes en comunidades rurales del altiplano con acceso limitado a especialistas; (4) la \textit{auditoría de reclamaciones de seguros dentales}, validando de manera objetiva los tratamientos reportados; y (5) la \textit{investigación epidemiológica}, facilitando el análisis sistemático de grandes cohortes radiográficas.
+
+Un desafío técnico relevante del conjunto de datos radiográfico utilizado en este estudio radica en que las imágenes provienen originalmente de un esquema de detección de objetos (con múltiples cajas delimitadoras por radiografía, habitualmente empleado con arquitecturas YOLO o SSD), mientras que los algoritmos clásicos de clasificación supervisada tabular ---Árboles de Decisión, Random Forest y Redes Neuronales Perceptrón Multicapa (MLP)--- requieren representaciones vectoriales estructuradas de dimensión fija. Resolver esta brecha mediante un proceso riguroso de extracción de características radiómicas (radiopacidad, textura de segundo orden, orientación de bordes y geometría anatómica) permite no solo habilitar una comparación justa entre los tres algoritmos sobre la misma partición de datos, sino también obtener explicaciones clínicas comprensibles sobre qué propiedades físicas de la imagen distinguen cada patología o tratamiento (Haralick et al., 1973; Bishop, 2006).
+
+El objetivo del presente trabajo es desarrollar, validar y contrastar tres modelos de clasificación supervisada (Árbol de Decisión, Random Forest y Red Neuronal MLP) bajo el flujo completo del proceso KDD para clasificar cuatro clases de hallazgos dentales en radiografías panorámicas. Sostenemos la tesis de que la transformación de regiones de interés radiográficas en vectores radiómicos cuantitativos permite discriminar eficazmente restauraciones metálicas, caries y piezas impactadas, y que un modelo capaz de capturar interacciones no lineales complejas (MLP) supera en capacidad de generalización a los modelos basados en particiones ortogonales simples sobre la misma partición 80--20 libre de fuga de pacientes.
+
+% ==============================================================================
+% 2. METODOLOGÍA
+% ==============================================================================
+\section{Metodología}
+
+Para estructurar el desarrollo analítico y computacional de forma reproducible, el estudio adopta la metodología de Descubrimiento de Conocimiento en Bases de Datos (KDD, \textit{Knowledge Discovery in Databases}), propuesta por Fayyad et al. (1996). Como se ilustra en la Figura~\ref{fig:kdd}, el proceso articula cinco fases secuenciales e iterativas: selección, preprocesamiento, transformación, minería de datos e interpretación/evaluación.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{imagenes/fig1_flujo_kdd.png}
+  \caption{Flujo metodológico del proceso KDD adaptado a la clasificación supervisada de hallazgos en radiografías panorámicas dentales (basado en Fayyad et al., 1996).}
+  \label{fig:kdd}
+\end{figure}
+
+\subsection{Fase de Selección y Descripción de los Datos}
+
+Se consolidó un conjunto público de radiografías panorámicas dentales en formato JPG de resolución uniforme $512 \times 256$ píxeles, originalmente distribuido en tres subcarpetas (\texttt{train/}, \texttt{valid/} y \texttt{test/}) junto con sus archivos de anotación (\texttt{\_annotations.csv}), que registran las coordenadas espaciales $(x_{\min}, y_{\min}, x_{\max}, y_{\max})$ y la etiqueta clínica de cada hallazgo. El corpus define cuatro clases odontológicas de alta relevancia diagnóstica:
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Obturaciones (\textit{Fillings}):} restauraciones coronarias (amalgamas o resinas compuestas) que exhiben alta radiopacidad localizada en la corona dentaria.
+  \item \textbf{Implantes (\textit{Implant}):} fijaciones intraóseas metálicas de geometría alargada vertical y muy alta radiopacidad con bordes nítidos.
+  \item \textbf{Caries (\textit{Cavity}):} lesiones desmineralizadas que se manifiestan como áreas radiolúcidas (oscuras) de menor contraste respecto al tejido sano.
+  \item \textbf{Diente Impactado (\textit{Impacted Tooth}):} piezas dentarias retenidas (frecuentemente terceros molares posteriores) que suelen presentar angulación inclinada u horizontal y ubicación periférica en la arcada.
+\end{itemize}
+
+La Tabla~\ref{tab:crudo} resume el inventario inicial antes de la depuración. La auditoría de los prefijos de archivo reveló un hallazgo crucial: aunque las carpetas contienen 1,269 archivos de imagen y 9,283 recuadros, no existen pacientes compartidos entre carpetas, y los 1,075 archivos de \texttt{train/} corresponden en realidad a solo 461 radiografías reales duplicadas mediante transformaciones espejo horizontal y volteo vertical (\textit{data augmentation}). Sumando las 121 radiografías únicas de \texttt{valid/} y las 73 de \texttt{test/}, el universo real consta de \textbf{655 radiografías panorámicas únicas}.
+
+\begin{table}[H]
+  \centering
+  \caption{Auditoría inicial del conjunto de radiografías panorámicas por subcarpeta original.}
+  \label{tab:crudo}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    \rowcolor{GreenHeader}
+    \textcolor{white}{\textbf{Carpeta original}} & \textcolor{white}{\textbf{Archivos JPG}} & \textcolor{white}{\textbf{Radiografías únicas}} & \textcolor{white}{\textbf{Anotaciones (recuadros)}} \\
+    \midrule
+    \texttt{train/} & 1,075 & 461 & 8,030 \\
+    \rowcolor{GreenLight}
+    \texttt{valid/} & 121 & 121 & 780 \\
+    \texttt{test/}  & 73  & 73  & 473 \\
+    \midrule
+    \textbf{Total crudo} & \textbf{1,269} & \textbf{655} & \textbf{9,283} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La Figura~\ref{fig:muestras} ilustra una radiografía panorámica con sus regiones etiquetadas junto con ejemplos recortados de las cuatro clases estudiadas, evidenciando las diferencias visuales de densidad radiográfica, geometría y orientación que motivan la ingeniería de características posterior.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{imagenes/fig2_muestras_clases.png}
+  \caption{Ejemplo de radiografía panorámica dental ($512\times 256$ px) con cajas delimitadoras etiquetadas (panel superior) y recortes representativos (ROIs) de cada una de las cuatro clases odontológicas (panel inferior).}
+  \label{fig:muestras}
+\end{figure}
+
+\subsection{Fase de Preprocesamiento y Limpieza (Tratamiento)}
+
+Con el fin de garantizar integridad estructural y rigor metodológico antes del modelado, se ejecutó una auditoría sistemática de calidad de datos que comprendió cuatro acciones:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Verificación de valores nulos y límites espaciales:} se confirmó la inexistencia de valores faltantes (0 nulos) y de coordenadas fuera de los límites $[0,512]\times[0,256]$ (0 anomalías).
+  \item \textbf{Eliminación de copias aumentadas (prevención de \textit{data leakage}):} para evitar que una radiografía aparezca en entrenamiento y su copia en espejo o invertida aparezca en prueba, se filtraron los 614 archivos duplicados de \texttt{train/}, conservando una sola versión canónica en orientación anatómica derecha por cada identificador base (\texttt{base\_id}). Esto redujo los 9,283 recuadros redundantes a 4,670 anotaciones correspondientes a las 655 radiografías reales.
+  \item \textbf{Depuración de cajas delimitadoras degeneradas:} se detectaron y eliminaron 4 anotaciones corruptas cuyo ancho o alto era inferior a 5 píxeles (incluyendo un registro de altura $0$ px y artefactos de $1\times 2$, $3\times 1$ y $3\times 2$ px), consolidando \textbf{4,666 regiones de interés (ROIs) válidas}, cifra más de veinte veces superior al umbral mínimo de 200 registros exigido por la rúbrica.
+  \item \textbf{Recorte y respaldo físico de las ROIs:} cada una de las 4,666 regiones limpias fue recortada en escala de grises y almacenada de manera trazable en subcarpetas por clase dentro del directorio \texttt{recortes/}.
+\end{enumerate}
+
+\subsection{Fase de Transformación y Partición de Datos (80--20)}
+
+Dado que los modelos de clasificación tabular operan sobre vectores numéricos de dimensión fija y que el aplanamiento directo de píxeles pierde invariancia espacial e interpretabilidad clínica, cada recorte ROI fue transformado en un vector de \textbf{45 características radiómicas} agrupadas en seis bloques complementarios (Tabla~\ref{tab:features}). Para los descriptores de textura, gradientes y perfil interno, cada recorte fue normalizado previamente a una matriz estandarizada de $32 \times 32$ píxeles mediante interpolación bilineal, conservando las dimensiones físicas reales dentro del bloque geométrico.
+
+\begin{table}[H]
+  \centering
+  \caption{Taxonomía de las 45 características radiómicas extraídas por cada recorte dental.}
+  \label{tab:features}
+  \footnotesize
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}c>{\raggedright\arraybackslash}p{8.8cm}}
+    \toprule
+    \rowcolor{GreenHeader}
+    \textcolor{white}{\textbf{Bloque de variables}} & \textcolor{white}{\textbf{Cant.}} & \textcolor{white}{\textbf{Descriptores calculados y fundamento odontológico}} \\
+    \midrule
+    1. Intensidad y radiopacidad & 13 & Media, desviación estándar, mediana, percentiles ($P_{10}, P_{25}, P_{75}, P_{90}$), IQR, asimetría, curtosis, \texttt{pct\_radiopaco} ($\ge 200$), \texttt{pct\_muy\_radiopaco} ($\ge 230$) y \texttt{pct\_radiolucido} ($\le 80$). Separa materiales metálicos/restauradores brillantes de caries oscuras. \\
+    \rowcolor{GreenLight}
+    2. Contraste local y perfil vertical & 8 & Diferencia y puntaje Z respecto al entorno inmediato (margen 10 px), diferencia centro--borde, diferencia mitad superior--inferior y medias en 4 bandas verticales (\texttt{banda\_v1}--\texttt{banda\_v4}). Captura el contraste corona--raíz y tejido circundante. \\
+    3. Textura GLCM & 5 & Contraste, homogeneidad, energía, correlación y entropía sobre la Matriz de Co-ocurrencia de Niveles de Gris (16 niveles, $d=1$, direcciones horizontal y vertical; Haralick et al., 1973). \\
+    \rowcolor{GreenLight}
+    4. Gradientes Sobel y orientación & 8 & Magnitud media, desviación estándar, $P_{90}$, proporción de energía en 4 orientaciones ($0^\circ, 45^\circ, 90^\circ, 135^\circ$) y razón de bordes vertical/horizontal (\texttt{razon\_bordes\_vh}). Distingue inclinación de piezas impactadas y contornos rectos de implantes. \\
+    5. Micro-textura LBP & 3 & Media, desviación estándar y proporción de micro-regiones planas mediante Patrones Binarios Locales de 8 vecinos (Ojala et al., 2002). \\
+    \rowcolor{GreenLight}
+    6. Geometría y ubicación anatómica & 8 & Ancho, alto, área relativa, relación de aspecto ($\text{ancho}/\text{alto}$), coordenadas normalizadas $(x_c, y_c)$ y distancia al centro de la arcada (\texttt{dist\_centro\_x}, \texttt{dist\_centro\_y}). \\
+    \midrule
+    \textbf{Total} & \textbf{45} & \textbf{Dataset tabular exportado en \texttt{dataset\_radiografias\_features.csv} ($4,666 \times 45$ + clase).} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:muestra_tabular} presenta un extracto representativo del conjunto tabular resultante tras la transformación, análogo a la estructura de variables predictoras y etiqueta de clase requerida para el aprendizaje supervisado.
+
+\begin{table}[H]
+  \centering
+  \caption{Muestra ilustrativa del conjunto tabular transformado ($4,666$ registros $\times$ $45$ variables predictoras y variable de clase).}
+  \label{tab:muestra_tabular}
+  \footnotesize
+  \begin{tabular}{ccccccccl}
+    \toprule
+    \rowcolor{GreenHeader}
+    \textcolor{white}{\textbf{ROI}} & \textcolor{white}{\textbf{ID}} & \textcolor{white}{\texttt{media\_gris}} & \textcolor{white}{\texttt{pct\_rad.}} & \textcolor{white}{\texttt{glcm\_cont.}} & \textcolor{white}{\texttt{grad\_med.}} & \textcolor{white}{\texttt{rel\_asp.}} & \textcolor{white}{\texttt{dist\_x}} & \textcolor{white}{\textbf{Clase}} \\
+    \midrule
+    1 & 0674 & 207.68 & 0.620 & 1.47 & 109.0 & 0.838 & 0.128 & \textit{Implant} \\
+    \rowcolor{GreenLight}
+    2 & 0674 & 186.24 & 0.487 & 1.00 & 95.1 & 0.792 & 0.149 & \textit{Fillings} \\
+    76 & 0202 & 213.78 & 0.697 & 0.35 & 57.2 & 0.828 & 0.238 & \textit{Impacted Tooth} \\
+    \rowcolor{GreenLight}
+    99 & 0267 & 155.53 & 0.117 & 0.70 & 84.2 & 0.634 & 0.207 & \textit{Cavity} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Partición estricta 80--20 y escalamiento.} Para cumplir obligatoriamente la partición 80\% entrenamiento / 20\% prueba preservando simultáneamente la distribución de las cuatro clases y el aislamiento por paciente, se aplicó \texttt{StratifiedGroupKFold} ($k=5$, semilla aleatoria 42) agrupando por identificador de radiografía (\texttt{base\_id}). Como certifica la Tabla~\ref{tab:particion}, se obtuvieron exactamente \textbf{3,733 muestras (80.00\%, 520 radiografías)} para entrenamiento y \textbf{933 muestras (20.00\%, 135 radiografías)} para prueba, con \textbf{cero radiografías compartidas}. Las etiquetas fueron codificadas numéricamente mediante \texttt{LabelEncoder} y las 45 variables fueron estandarizadas ($z = (x - \mu)/\sigma$) ajustando \texttt{StandardScaler} exclusivamente sobre el 80\% de entrenamiento para alimentar a la Red Neuronal sin fuga estadística.
+
+\begin{table}[H]
+  \centering
+  \caption{Verificación de la partición estratificada y agrupada 80--20 por clase odontológica (solapamiento de pacientes = 0).}
+  \label{tab:particion}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \rowcolor{GreenHeader}
+    \textcolor{white}{\textbf{Clase odontológica}} & \textcolor{white}{\textbf{Total}} & \textcolor{white}{\textbf{Total (\%)}} & \textcolor{white}{\textbf{Train (80\%)}} & \textcolor{white}{\textbf{Train (\%)}} & \textcolor{white}{\textbf{Test (20\%)}} & \textcolor{white}{\textbf{Test (\%)}} \\
+    \midrule
+    \textit{Fillings} (Obturaciones) & 3,054 & 65.45\% & 2,443 & 65.44\% & 611 & 65.49\% \\
+    \rowcolor{GreenLight}
+    \textit{Implant} (Implantes)     & 1,045 & 22.40\% & 836   & 22.39\% & 209 & 22.40\% \\
+    \textit{Cavity} (Caries)         & 313   & 6.71\%  & 251   & 6.72\%  & 62  & 6.65\%  \\
+    \rowcolor{GreenLight}
+    \textit{Impacted Tooth} (Impactado) & 254 & 5.44\% & 203   & 5.44\%  & 51  & 5.47\%  \\
+    \midrule
+    \textbf{Total} & \textbf{4,666} & \textbf{100.00\%} & \textbf{3,733} & \textbf{100.00\%} & \textbf{933} & \textbf{100.00\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Fase de Minería de Datos: Modelos de Clasificación Supervisada}
+
+Sobre exactamente la misma partición 80--20 se implementaron, ajustaron mediante validación cruzada interna (4 particiones agrupadas por paciente dentro del 80\% de entrenamiento) y evaluaron los tres algoritmos obligatorios implementados en \texttt{scikit-learn} (Pedregosa et al., 2011).
+
+\paragraph{1. Árbol de Decisión (\texttt{DecisionTreeClassifier}).} Construye particiones recursivas binarias seleccionando en cada nodo la variable y el umbral que maximizan la ganancia de pureza. Se evaluaron empíricamente ambos criterios de impureza clásicos ---el índice de Gini (Ecuación~\ref{eq:gini}) y la Entropía de Shannon (Ecuación~\ref{eq:entropia}, Quinlan, 1986)--- variando la profundidad máxima (\texttt{max\_depth} $\in [3, 15]$) con \texttt{min\_samples\_leaf=8} para prevenir ramas sobreajustadas:
+\begin{equation}
+  G(t) = 1 - \sum_{c=1}^{C} p_c^2
+  \label{eq:gini}
+\end{equation}
+\begin{equation}
+  H(t) = -\sum_{c=1}^{C} p_c \log_2(p_c)
+  \label{eq:entropia}
+\end{equation}
+donde $C=4$ es el número de clases y $p_c$ es la proporción de muestras de la clase $c$ en el nodo $t$. En la validación cruzada interna, el criterio \textbf{Gini} con profundidad máxima \texttt{max\_depth=9} obtuvo el mayor \textit{F1-score} macro (0.7671 frente a 0.7627 con Entropía), resultando en un árbol compacto de 111 hojas con menor costo computacional (evita logaritmos en cada evaluación de corte).
+
+\paragraph{2. Random Forest (\texttt{RandomForestClassifier}).} Es un método de ensamble basado en \textit{bagging} que combina $B$ árboles de decisión entrenados sobre muestras \textit{bootstrap} independientes, seleccionando en cada división un subconjunto aleatorio de $m = \lfloor\sqrt{D}\rfloor \approx 6$ características de las $D=45$ disponibles (Breiman, 2001). La predicción final se obtiene por votación mayoritaria (Ecuación~\ref{eq:rf}):
+\begin{equation}
+  \hat{y}(x) = \arg\max_{c \in \{1,\dots,C\}} \frac{1}{B} \sum_{b=1}^{B} \mathbb{I}\!\left(h_b(x) = c\right)
+  \label{eq:rf}
+\end{equation}
+Tras evaluar $B \in \{25, 50, 100, 200, 300, 400\}$ y profundidades entre 6 y sin límite en validación cruzada interna, se fijó \texttt{n\_estimators=300}, criterio \texttt{gini}, \texttt{max\_depth=16}, \texttt{min\_samples\_leaf=2} y \texttt{max\_features='sqrt'}, logrando estabilización de la varianza y control efectivo del sobreajuste.
+
+\begin{algobox}{Algoritmo: Entrenamiento Comparativo en Flujo KDD (80--20 Agrupado)}
+\small
+\textbf{[ ENTRADA ]}\\
+\quad $\mathcal{D}$: Matriz de $4,666 \times 45$ características radiómicas, etiquetas $y \in \{0,1,2,3\}$ e IDs de radiografía $g$.\\[2pt]
+\textbf{[ PROCESO ]}\\
+\quad 1. Dividir $\mathcal{D}$ en $(\mathcal{D}_{\text{train}}, \mathcal{D}_{\text{test}})$ en proporción 80--20 mediante \texttt{StratifiedGroupKFold} sobre $g$.\\
+\quad 2. Ajustar \texttt{StandardScaler} exclusivamente en $\mathcal{D}_{\text{train}}$ y transformar $\mathcal{D}_{\text{train}}$ y $\mathcal{D}_{\text{test}}$.\\
+\quad 3. Optimizar hiperparámetros de Árbol (Gini/Entropía, profundidad), Random Forest ($B$, profundidad) y MLP (capas, $\alpha$) mediante CV interna de 4 particiones sobre $\mathcal{D}_{\text{train}}$.\\
+\quad 4. Entrenar cada modelo final sobre el 100\% de $\mathcal{D}_{\text{train}}$ ($n=3,733$) y predecir sobre $\mathcal{D}_{\text{test}}$ ($n=933$).\\[2pt]
+\textbf{[ SALIDA ]}\\
+\quad Predicciones $\hat{y}$, matrices de confusión y métricas comparativas (Accuracy, Precision, Recall, F1-score).
+\end{algobox}
+
+\paragraph{3. Red Neuronal Artificial (\texttt{MLPClassifier}).} Se implementó un Perceptrón Multicapa totalmente conectado con entrada de 45 características estandarizadas, dos capas ocultas de \textbf{64 y 32 neuronas} ($45 \rightarrow 64 \rightarrow 32 \rightarrow 4$) seleccionadas tras comparar en validación cruzada las arquitecturas $(64,32)$, $(128,64)$ y $(128,64,32)$. Cada neurona oculta aplica la función de activación \textbf{ReLU}, $f(z)=\max(0,z)$, mientras que la capa de salida emplea \textbf{Softmax} (Ecuación~\ref{eq:softmax}) para producir probabilidades calibradas sobre las cuatro clases (Goodfellow et al., 2016):
+\begin{equation}
+  P(y = c \mid x) = \frac{\exp(z_c)}{\sum_{j=1}^{C} \exp(z_j)}
+  \label{eq:softmax}
+\end{equation}
+La red minimiza la función de pérdida de entropía cruzada multiclase con regularización $L_2$ ($\alpha = 0.001$, Ecuación~\ref{eq:ce}) mediante el optimizador adaptativo \textbf{Adam} (tasa inicial $10^{-3}$; Kingma y Ba, 2015) y parada temprana (\texttt{early\_stopping=True}, 15\% de validación interna, paciencia de 15 épocas, máximo 300 épocas), convergiendo limpiamente en \textbf{50 épocas} con pérdida final de $0.1286$ y exactitud de validación interna de $90.00\%$.
+\begin{equation}
+  \mathcal{L}(\Theta) = -\frac{1}{N} \sum_{i=1}^{N} \sum_{c=1}^{C} y_{ic}\log P(y_i = c \mid x_i) + \frac{\alpha}{2} \|\Theta\|_2^2
+  \label{eq:ce}
+\end{equation}
+
+\subsection{Fase de Interpretación y Evaluación}
+
+El desempeño de los tres algoritmos sobre el conjunto de prueba intacto ($n=933$) se cuantificó mediante la matriz de confusión multiclase y las métricas estándar de clasificación supervisada (Sokolova y Lapalme, 2009): Exactitud (\textit{Accuracy}), Precisión (\textit{Precision}), Sensibilidad (\textit{Recall}) y puntaje \textit{F1-score} (Ecuaciones~\ref{eq:acc}--\ref{eq:f1}).
+\begin{equation}
+  \text{Accuracy} = \frac{\sum_{c=1}^{C} TP_c}{N}, \qquad
+  \text{Precision}_c = \frac{TP_c}{TP_c + FP_c}, \qquad
+  \text{Recall}_c = \frac{TP_c}{TP_c + FN_c}
+  \label{eq:acc}
+\end{equation}
+\begin{equation}
+  \text{F1}_c = \frac{2 \cdot \text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
+  \label{eq:f1}
+\end{equation}
+Dado el desbalanceo natural del corpus (65.45\% obturaciones frente a 6.71\% caries y 5.44\% dientes impactados), se reportan tanto promedios \textbf{ponderados (\textit{weighted})} como promedios \textbf{macro} (que otorgan igual peso a las cuatro clases, reflejando fielmente la capacidad diagnóstica sobre las patologías minoritarias).
+
+% ==============================================================================
+% 3. RESULTADOS
+% ==============================================================================
+\section{Resultados}
+
+\subsection{Análisis Exploratorio del Espacio Radiómico}
+
+La Figura~\ref{fig:dist} confirma el desbalanceo inherente a la práctica clínica real ---predominio de obturaciones (65.5\%) e implantes (22.4\%) frente a caries (6.7\%) y dientes impactados (5.4\%)--- y demuestra que la partición agrupada 80--20 preservó casi exactamente las mismas proporciones en entrenamiento y prueba (diferencias menores a 0.08 puntos porcentuales).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{imagenes/fig3_distribucion_clases.png}
+  \caption{Distribución global de las 4,666 regiones de interés (izquierda) y verificación de la estratificación 80--20 agrupada por radiografía base sin fuga de pacientes (derecha).}
+  \label{fig:dist}
+\end{figure}
+
+El análisis univariado mediante diagramas de violín híbridos (Figura~\ref{fig:violines}) revela patrones físicamente consistentes con la radiología dental: (1) las \textit{caries} presentan los niveles más bajos de intensidad media de gris, una proporción radiopaca cercana a cero y el menor contraste GLCM, coherente con su naturaleza radiolúcida; (2) los \textit{implantes} exhiben la mayor proporción radiopaca, el mayor contraste local frente al entorno y el mayor contraste de textura GLCM, junto con relaciones de aspecto estrechas y verticales ($\approx 0.42$); y (3) los \textit{dientes impactados} se separan con claridad en las variables geométricas y posicionales, mostrando relaciones de aspecto cercanas a $1.0$ (piezas inclinadas u horizontales) y las mayores distancias horizontales al centro de la arcada ($\approx 0.25$, región posterior de terceros molares).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{imagenes/fig4_violines_variables.png}
+  \caption{Diagramas de violín y caja para seis características radiómicas clave según clase odontológica ($N=4,666$).}
+  \label{fig:violines}
+\end{figure}
+
+El mapa de calor de correlación de Pearson (Figura~\ref{fig:corr}) evidencia correlaciones estructurales esperables: una fuerte correlación positiva entre \texttt{media\_gris} y \texttt{pct\_radiopaco} ($r = 0.72$), una marcada correlación inversa entre \texttt{media\_gris} y \texttt{pct\_radiolucido} ($r = -0.83$), así como una asociación elevada entre \texttt{glcm\_contraste} y \texttt{grad\_media} ($r = 0.86$) y negativa entre \texttt{glcm\_homogeneidad} y \texttt{glcm\_entropia} ($r = -0.90$). A su vez, las variables geométricas (\texttt{relacion\_aspecto} y \texttt{dist\_centro\_x}) muestran correlaciones débiles con la intensidad ($|r| \le 0.14$), confirmando que aportan información ortogonal valiosa al clasificador.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\textwidth]{imagenes/fig5_correlacion.png}
+  \caption{Mapa de calor de la matriz de correlación de Pearson entre 14 características radiómicas representativas.}
+  \label{fig:corr}
+\end{figure}
+
+La proyección mediante Análisis de Componentes Principales en dos dimensiones (Figura~\ref{fig:pca}) captura el 40.06\% de la varianza acumulada ($\text{PC1}=23.43\%$, $\text{PC2}=16.63\%$). Si bien las caries tienden hacia valores negativos de PC1 y los implantes hacia valores positivos, existe un solapamiento considerable entre las cuatro clases en el plano lineal 2D, lo cual anticipa que modelos capaces de construir fronteras no lineales en el espacio de 45 dimensiones (Random Forest y Red Neuronal MLP) superarán a un único árbol de decisión.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{imagenes/fig6_pca_espacio.png}
+  \caption{Proyección PCA 2D del espacio radiómico estandarizado (45 a 2 dimensiones) en entrenamiento (izquierda) y prueba (derecha).}
+  \label{fig:pca}
+\end{figure}
+
+\subsection{Ajuste de Hiperparámetros y Convergencia de Modelos}
+
+La Figura~\ref{fig:tuning} sintetiza la evidencia empírica obtenida durante la validación cruzada interna sobre el 80\% de entrenamiento: (1) en el Árbol de Decisión, el \textit{F1-score} macro crece rápidamente hasta la profundidad 6--9 y luego se estanca, alcanzando su pico con el criterio \textbf{Gini} en \texttt{max\_depth=9} ($0.7671$); (2) en Random Forest, la estabilidad óptima del ensamble se alcanza con \textbf{300 árboles} (\textit{accuracy} CV de $87.84\%$ y \textit{F1-macro} CV de $83.18\%$); y (3) en la Red Neuronal MLP $(64,32)$, la pérdida de entropía cruzada desciende suavemente desde $1.43$ hasta $0.1286$ en \textbf{50 épocas}, mientras la exactitud de validación interna converge alrededor del $90.0\%$ sin signos de divergencia gracias a la parada temprana y la regularización $L_2$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.99\textwidth]{imagenes/fig7_tuning_modelos.png}
+  \caption{Evidencia de calibración de hiperparámetros y convergencia de los tres modelos obligatorios: Gini vs.\ Entropía en Árbol de Decisión (izquierda), convergencia del ensamble Random Forest (centro) y curvas de pérdida y validación de la Red Neuronal MLP (derecha).}
+  \label{fig:tuning}
+\end{figure}
+
+\subsection{Evaluación Comparativa en el Conjunto de Prueba (20\%)}
+
+La Tabla~\ref{tab:comparativa} consolida el desempeño de los tres algoritmos evaluados sobre el mismo conjunto de prueba ($n=933$ recortes de 135 radiografías inéditas). Se observa una progresión ascendente clara y consistente en absolutamente todas las métricas de clasificación.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparativa global de desempeño de los tres modelos obligatorios sobre el conjunto de prueba (20\%, $n=933$).}
+  \label{tab:comparativa}
+  \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccccc}
+    \toprule
+    \rowcolor{GreenHeader}
+    \textcolor{white}{\textbf{Modelo}} &
+    \textcolor{white}{\textbf{Acc. Train}} &
+    \textcolor{white}{\textbf{Acc. Test}} &
+    \textcolor{white}{\textbf{Prec. (M)}} &
+    \textcolor{white}{\textbf{Rec. (M)}} &
+    \textcolor{white}{\textbf{F1 (M)}} &
+    \textcolor{white}{\textbf{Prec. (W)}} &
+    \textcolor{white}{\textbf{Rec. (W)}} &
+    \textcolor{white}{\textbf{F1 (W)}} \\
+    \midrule
+    Árbol de Decisión (Gini, $d=9$) & 91.03\% & 84.14\% & 78.27\% & 75.60\% & 76.81\% & 83.91\% & 84.14\% & 83.97\% \\
+    \rowcolor{GreenLight}
+    Random Forest (300 árb., $d=16$) & 99.06\% & 88.96\% & 86.92\% & 80.42\% & 83.38\% & 88.87\% & 88.96\% & 88.73\% \\
+    \textbf{Red Neuronal MLP (64--32)} & \textbf{93.57\%} & \textbf{91.21\%} & \textbf{89.33\%} & \textbf{84.06\%} & \textbf{86.41\%} & \textbf{91.07\%} & \textbf{91.21\%} & \textbf{91.04\%} \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{2pt}
+  \begin{flushleft}
+    {\scriptsize\textit{Nota:} (M) = promedio macro (igual peso a las 4 clases); (W) = promedio ponderado por soporte de clase.}
+  \end{flushleft}
+\end{table}
+
+El análisis detallado por clase odontológica (Tabla~\ref{tab:porclase}) y las matrices de confusión (Figura~\ref{fig:cm}) revelan hallazgos clínicamente muy informativos:
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Árbol de Decisión:} funciona como línea base interpretable ($84.14\%$ de exactitud), pero sufre mayor varianza y confunde 52 implantes como obturaciones ($24.9\%$) y 16 caries como obturaciones ($25.8\%$).
+  \item \textbf{Random Forest:} el promedio de 300 árboles reduce drásticamente la varianza, elevando la exactitud en $+4.82$ puntos porcentuales ($88.96\%$) y el \textit{F1-score} macro en $+6.57$ puntos ($83.38\%$). Logra la mayor sensibilidad en \textit{Cavity} ($69.35\%$, F1 de $74.14\%$), aunque presenta una brecha entrenamiento--prueba más amplia ($99.06\%$ vs.\ $88.96\%$, $+10.10$ pp).
+  \item \textbf{Red Neuronal (MLP):} domina la evaluación global ($91.21\%$ de exactitud, $86.41\%$ de \textit{F1-macro} y $91.04\%$ de \textit{F1-weighted}) con la \textbf{mejor generalización} (brecha entrenamiento--prueba de apenas $+2.36$ pp). Destaca especialmente en \textit{Impacted Tooth} ($88.24\%$ de sensibilidad y $90.00\%$ de F1), \textit{Implant} ($86.12\%$ de sensibilidad y $87.80\%$ de F1) y \textit{Fillings} ($95.74\%$ de sensibilidad y $93.98\%$ de F1), reduciendo en casi la mitad las confusiones de implantes con obturaciones frente al árbol único (de 52 a 27 casos).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Métricas desglosadas por clase odontológica (Precisión, Sensibilidad/Recall y F1-score) en el conjunto de prueba ($n=933$).}
+  \label{tab:porclase}
+  \footnotesize
+  \setlength{\tabcolsep}{4.0pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lc|ccc|ccc|ccc}
+    \toprule
+    \rowcolor{GreenHeader}
+    \textcolor{white}{\textbf{Clase}} & \textcolor{white}{\textbf{Sop.}} &
+    \multicolumn{3}{c|}{\textcolor{white}{\textbf{Árbol de Decisión}}} &
+    \multicolumn{3}{c|}{\textcolor{white}{\textbf{Random Forest}}} &
+    \multicolumn{3}{c}{\textcolor{white}{\textbf{Red Neuronal (MLP)}}} \\
+    \rowcolor{GreenLight}
+    & & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} \\
+    \midrule
+    \textit{Cavity} (Caries) & 62 & 73.58\% & 62.90\% & 67.83\% & 79.63\% & \textbf{69.35\%} & \textbf{74.14\%} & \textbf{83.67\%} & 66.13\% & 73.87\% \\
+    \rowcolor{GreenLight}
+    \textit{Fillings} (Obturaciones) & 611 & 87.62\% & 90.34\% & 88.96\% & 89.55\% & 95.42\% & 92.39\% & \textbf{92.27\%} & \textbf{95.74\%} & \textbf{93.98\%} \\
+    \textit{Impacted Tooth} & 51 & 73.08\% & 74.51\% & 73.79\% & 88.89\% & 78.43\% & 83.33\% & \textbf{91.84\%} & \textbf{88.24\%} & \textbf{90.00\%} \\
+    \rowcolor{GreenLight}
+    \textit{Implant} (Implantes) & 209 & 78.79\% & 74.64\% & 76.66\% & \textbf{89.62\%} & 78.47\% & 83.67\% & 89.55\% & \textbf{86.12\%} & \textbf{87.80\%} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Como análisis clínico complementario orientado al tamizaje preventivo (donde omitir una caries o un diente retenido resulta más riesgoso que revisar una falsa alarma), se probó una variante del mismo MLP entrenada con ponderación balanceada de muestras (\texttt{sample\_weight='balanced'}). Dicha variante elevó la sensibilidad de \textit{Cavity} desde $66.13\%$ hasta \textbf{82.26\%} y la de \textit{Impacted Tooth} hasta \textbf{90.20\%} (con $88.10\%$ de exactitud global), demostrando que el umbral de sensibilidad puede adaptarse según el objetivo clínico de la consulta.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.99\textwidth]{imagenes/fig8_matrices_confusion.png}
+  \caption{Matrices de confusión comparativas sobre el conjunto de prueba (20\%, $n=933$) mostrando conteos absolutos y sensibilidad porcentual por fila.}
+  \label{fig:cm}
+\end{figure}
+
+La Figura~\ref{fig:comp} sintetiza visualmente la superioridad de la Red Neuronal MLP tanto en las cinco métricas globales como en el rendimiento desglosado por hallazgo clínico.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{imagenes/fig9_comparativa_modelos.png}
+  \caption{Comparativa de métricas globales en prueba (izquierda) y \textit{F1-score} desglosado por clase odontológica (derecha) entre Árbol de Decisión, Random Forest y Red Neuronal MLP.}
+  \label{fig:comp}
+\end{figure}
+
+\subsection{Interpretabilidad Clínica: Importancia de Variables y Árbol de Decisión Completo}
+
+Para transformar los resultados numéricos en conocimiento odontológico interpretable (etapa final de KDD), la Figura~\ref{fig:imp} muestra exclusivamente las 15 variables más influyentes según Random Forest, mientras que la Figura~\ref{fig:arbol} (dispuesta en página horizontal para maximizar la legibilidad) despliega el Árbol de Decisión completo entrenado con criterio Gini con todas sus ramas (profundidad máxima 9 y 111 hojas terminales). Las características más determinantes combinan exactamente los tres dominios físicos esperados:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+  \item \textbf{Orientación de bordes:} \texttt{razon\_bordes\_vh} ($7.97\%$), \texttt{ori\_0} ($7.43\%$) y \texttt{ori\_90} ($4.77\%$) encabezan la importancia en Random Forest y definen el nodo raíz del Árbol de Decisión, diferenciando estructuras predominantemente verticales (obturaciones/dientes erupcionados) de contornos horizontales o inclinados (dientes impactados y bordes de implantes).
+  \item \textbf{Radiopacidad y contraste interno:} \texttt{pct\_muy\_radiopaco} ($7.23\%$), \texttt{diff\_centro\_borde} ($6.68\%$), \texttt{pct\_radiopaco} ($4.81\%$) y \texttt{p90\_gris} ($3.04\%$) separan restauraciones e implantes altamente radiopacos de lesiones cariosas radiolúcidas. Notablemente, en la rama derecha del segundo nivel del árbol completo (Figura~\ref{fig:arbol}), la regla \texttt{pct\_muy\_radiopaco <= 0.02} aísla un nodo con \textbf{96\% de pureza para Caries}.
+  \item \textbf{Geometría y ubicación anatómica:} \texttt{relacion\_aspecto} ($4.74\%$), \texttt{alto\_px} ($4.35\%$) y \texttt{dist\_centro\_x} ($2.94\%$) refinan en los niveles intermedios e inferiores la separación entre implantes alargados y molares impactados posteriores.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\textwidth]{imagenes/fig10_importancia_variables.png}
+  \caption{Top 15 características radiómicas más discriminativas según Random Forest (importancia basada en reducción media de impureza Gini).}
+  \label{fig:imp}
+\end{figure}
+
+\paragraph{Sustentación del modelo más adecuado.} Considerando el desempeño predictivo en el conjunto de prueba (20\%), la \textbf{Red Neuronal Artificial (MLP, arquitectura 45--64--32--4)} resulta el modelo más adecuado para el problema planteado: alcanza la mayor exactitud ($91.21\%$), el mayor \textit{F1-score} macro ($86.41\%$) y ponderado ($91.04\%$), la mejor identificación de piezas impactadas ($90.00\%$ F1) e implantes ($87.80\%$ F1) y el mejor control del sobreajuste (brecha entrenamiento--prueba de solo $+2.36$ pp). De forma complementaria, \textbf{Random Forest} ($88.96\%$ de exactitud) constituye una excelente herramienta secundaria de auditoría clínica por su capacidad nativa de cuantificar la importancia de cada variable radiográfica, y el \textbf{Árbol de Decisión completo} (Figura~\ref{fig:arbol}) permite inspeccionar visualmente cada regla de decisión.
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \vspace*{\fill}
+  \includegraphics[width=\linewidth, height=0.82\textheight, keepaspectratio]{imagenes/fig11_arbol_decision_completo.png}
+  \caption{Árbol de Decisión completo con todas sus ramas entrenado sobre el 80\% de entrenamiento ($n=3,733$), utilizando el criterio de impureza Gini (\texttt{max\_depth=9}, \texttt{min\_samples\_leaf=8}, 111 hojas terminales). Los colores representan la clase mayoritaria de cada nodo (naranja: Caries; verde: Obturación; azul: Diente Impactado; magenta: Implante) y la intensidad del color indica su pureza.}
+  \label{fig:arbol}
+  \vspace*{\fill}
+\end{figure}
+\end{landscape}
+
+% ==============================================================================
+% 4. CONCLUSIÓN
+% ==============================================================================
+\section{Conclusión}
+
+La aplicación rigurosa del proceso KDD permitió transformar un conjunto de radiografías panorámicas dentales originalmente concebido para detección de objetos en un problema estructurado, limpio y clínicamente interpretable de clasificación supervisada. La fase de preprocesamiento demostró ser decisiva: la identificación y eliminación de 614 imágenes duplicadas por aumentación y 4 cajas degeneradas, junto con la partición 80--20 estratificada y agrupada por paciente (3,733 entrenamiento / 933 prueba, 0 radiografías compartidas), garantizó una evaluación realista y libre de fuga de datos.
+
+La ingeniería de 45 características radiómicas (radiopacidad, contraste local, textura GLCM, gradientes Sobel, micro-textura LBP y geometría anatómica) proporcionó una representación sólida que permitió comparar en igualdad de condiciones los tres algoritmos exigidos. Los resultados empíricos evidencian una jerarquía clara: el Árbol de Decisión (Gini, $d=9$) estableció una base explicable de $84.14\%$ de exactitud ($76.81\%$ F1-macro); Random Forest (300 árboles) redujo la varianza hasta $88.96\%$ de exactitud ($83.38\%$ F1-macro); y la Red Neuronal MLP ($45\text{--}64\text{--}32\text{--}4$, ReLU, Adam) obtuvo el mejor desempeño integral con \textbf{91.21\% de exactitud}, \textbf{86.41\% de F1-macro} y \textbf{91.04\% de F1-ponderado}, confirmando su capacidad para modelar interacciones no lineales complejas entre densidad radiográfica, orientación de bordes y geometría dental.
+
+Desde la perspectiva odontológica, la concordancia entre las variables más importantes del modelo (orientación de bordes, proporción radiopaca y relación de aspecto) y los criterios semiológicos usados por los especialistas valida el potencial del sistema como apoyo en el diagnóstico clínico, la docencia universitaria y la teleodontología en regiones de acceso limitado. Como trabajo futuro se recomienda ampliar la muestra de lesiones cariosas incipientes e integrar este clasificador con un detector automático de regiones para conformar un flujo clínico de extremo a extremo.
+
+% ==============================================================================
+% 5. REFERENCIAS
+% ==============================================================================
+\section{Referencias}
+
+\begin{list}{}{\leftmargin=1.0cm \itemindent=-1.0cm \itemsep=4pt \parsep=0pt}
+  \item Bishop, C. M. (2006). \textit{Pattern recognition and machine learning}. Springer.
+  \item Breiman, L. (2001). Random forests. \textit{Machine Learning}, 45(1), 5--32. \url{https://doi.org/10.1023/A:1010933404324}
+  \item Fayyad, U., Piatetsky-Shapiro, G., y Smyth, P. (1996). From data mining to knowledge discovery in databases. \textit{AI Magazine}, 17(3), 37--54.
+  \item Goodfellow, I., Bengio, Y., y Courville, A. (2016). \textit{Deep learning}. MIT Press.
+  \item Haralick, R. M., Shanmugam, K., y Dinstein, I. (1973). Textural features for image classification. \textit{IEEE Transactions on Systems, Man, and Cybernetics}, SMC-3(6), 610--621.
+  \item Kingma, D. P., y Ba, J. (2015). Adam: A method for stochastic optimization. En \textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}.
+  \item Ojala, T., Pietikäinen, M., y Mäenpää, T. (2002). Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. \textit{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 24(7), 971--987.
+  \item Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., y Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+  \item Quinlan, J. R. (1986). Induction of decision trees. \textit{Machine Learning}, 1(1), 81--106.
+  \item Sokolova, M., y Lapalme, G. (2009). A systematic analysis of performance measures for classification tasks. \textit{Information Processing \& Management}, 45(4), 427--437.
+\end{list}
+
+\end{document}

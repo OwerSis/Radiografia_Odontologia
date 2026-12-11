@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sustentación — Clasificación Supervisada de Radiografías Dentales (KDD)</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-mid: #1b4965;
+      --teal: #0284c7;
+      --green: #2e7d32;
+      --green-soft: #eaf5ec;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --bg: #0b1623;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Stage */
+    .deck-wrapper {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px 54px;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: min(1280px, 96vw);
+      height: min(720px, calc(100vh - 76px));
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      flex-direction: column;
+      position: relative;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header */
+    .slide-header {
+      background: linear-gradient(120deg, var(--navy) 0%, var(--navy-mid) 65%, #165e85 100%);
+      color: #fff;
+      padding: 16px 32px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--green);
+      flex-shrink: 0;
+    }
+
+    .slide-header .phase-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      margin-bottom: 4px;
+    }
+
+    .slide-header h2 {
+      font-size: clamp(19px, 2.1vw, 26px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .slide-header .header-meta {
+      text-align: right;
+      font-size: 12px;
+      opacity: 0.88;
+      line-height: 1.4;
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      padding: 20px 32px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cover Slide */
+    .slide-cover {
+      background: linear-gradient(135deg, #0b1e33 0%, #163b5c 52%, #1b5e50 100%);
+      color: #fff;
+      padding: 36px 52px;
+      justify-content: space-between;
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 14px;
+    }
+
+    .cover-main {
+      margin: auto 0;
+      max-width: 980px;
+    }
+
+    .cover-pill {
+      display: inline-block;
+      background: rgba(46, 125, 50, 0.35);
+      border: 1px solid #86efac;
+      color: #dcfce7;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .cover-main h1 {
+      font-size: clamp(28px, 3.6vw, 44px);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .cover-subtitle {
+      font-size: clamp(15px, 1.55vw, 19px);
+      color: #e0f2fe;
+      line-height: 1.5;
+      max-width: 860px;
+      margin-bottom: 24px;
+    }
+
+    .cover-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .cover-kpi {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      backdrop-filter: blur(4px);
+    }
+
+    .cover-kpi .num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .cover-kpi .lbl {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 16px;
+      font-size: 13.5px;
+      gap: 18px;
+    }
+
+    .cover-footer a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+    .cover-footer a:hover { text-decoration: underline; }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: stretch; }
+    .grid-2-img { display: grid; grid-template-columns: 0.92fr 1.25fr; gap: 18px; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card.accent-blue { border-left: 5px solid var(--teal); }
+    .card.accent-green { border-left: 5px solid var(--green); background: #f4fbf5; }
+    .card.accent-amber { border-left: 5px solid var(--amber); background: var(--amber-soft); }
+    .card.accent-red { border-left: 5px solid var(--red); background: #fef2f2; }
+    .card.accent-purple { border-left: 5px solid var(--purple); background: #f5f3ff; }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card p, .card li {
+      font-size: 13.2px;
+      line-height: 1.42;
+      color: #1e293b;
+    }
+
+    .card ul, .card ol { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+    /* KPI tiles */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .kpi-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef6fb 100%);
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid var(--teal);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .kpi-box.green { border-top-color: var(--green); background: linear-gradient(180deg, #f8fafc 0%, #eaf6ec 100%); }
+    .kpi-box.amber { border-top-color: var(--amber); background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%); }
+    .kpi-box.red { border-top-color: var(--red); background: linear-gradient(180deg, #fffafa 0%, #fee2e2 100%); }
+    .kpi-box .val { font-size: 24px; font-weight: 800; color: var(--navy); }
+    .kpi-box .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.6px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--green);
+      color: #fff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    tr:nth-child(even) td { background: var(--green-soft); }
+    tr.highlight-row td {
+      background: #dbeafe !important;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Figures */
+    .fig-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fig-card img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      border-radius: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .fig-card img:hover { transform: scale(1.01); }
+
+    .fig-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 41, 66, 0.82);
+      color: #fff;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+
+    .badge-class {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .b-fill { background: #2e86ab; }
+    .b-imp { background: #28a745; }
+    .b-cav { background: #e63946; }
+    .b-impact { background: #e07a22; }
+
+    /* Bottom Navigation Bar */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: rgba(11, 22, 35, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: #cbd5e1;
+      font-size: 13px;
+      z-index: 50;
+    }
+
+    .progress-bar {
+      position: fixed;
+      bottom: 48px;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.25s ease;
+      z-index: 55;
+    }
+
+    .ctrl-group { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: rgba(56, 189, 248, 0.28); }
+    .btn.active-btn { background: var(--teal); border-color: #7dd3fc; }
+
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      background: rgba(255,255,255,0.08);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: #86efac;
+      cursor: pointer;
+    }
+    .timer-pill.warn { color: #fde047; }
+    .timer-pill.over { color: #fca5a5; }
+
+    /* Presenter Notes Drawer */
+    .notes-panel {
+      display: none;
+      position: fixed;
+      bottom: 58px;
+      right: 22px;
+      width: min(470px, 92vw);
+      max-height: 240px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.96);
+      color: #e2e8f0;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+      z-index: 60;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .notes-panel.open { display: block; }
+    .notes-panel h4 {
+      color: #7dd3fc;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Lightbox for Zooming Images (ideal for Full Decision Tree!) */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.94);
+      z-index: 100;
+      flex-direction: column;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: rgba(15, 41, 66, 0.92);
+      color: #fff;
+      font-size: 13px;
+    }
+    .lightbox-canvas {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox-canvas img {
+      transition: width 0.15s ease;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+
+    /* Overview Grid */
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 15, 26, 0.95);
+      z-index: 90;
+      padding: 28px;
+      overflow-y: auto;
+    }
+    .overview-modal.open { display: block; }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      max-width: 1200px;
+      margin: 18px auto 0;
+    }
+    .ov-item {
+      background: #13253a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      color: #f1f5f9;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .ov-item:hover { transform: translateY(-2px); border-color: #38bdf8; }
+    .ov-item.current { border-color: #4ade80; background: #15364a; }
+    .ov-item .ov-num { font-size: 11px; color: #7dd3fc; font-weight: 700; text-transform: uppercase; }
+    .ov-item .ov-title { font-size: 14px; font-weight: 700; margin-top: 4px; line-height: 1.3; }
+    .ov-item .ov-time { font-size: 11.5px; color: #94a3b8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="deck-wrapper">
+
+  <!-- ==================== SLIDE 1: PORTADA ==================== -->
+  <section class="slide slide-cover active" data-title="Portada" data-time="0:00 – 0:30" data-notes="Saluda con seguridad, preséntate (Sheyla Maryori, Odontología UNA Puno), menciona el título del proyecto y destaca los 4 grandes números: 655 radiografías únicas, 4,666 recortes válidos, 45 características radiómicas y 91.21% de exactitud alcanzada por la Red Neuronal MLP.">
+    <div class="cover-top">
+      <span>Universidad Nacional del Altiplano — Escuela Profesional de Odontología</span>
+      <span>Curso: Inteligencia Artificial · Proyecto: Clasificación Supervisada</span>
+    </div>
+
+    <div class="cover-main">
+      <span class="cover-pill">Proceso KDD Completo · Partición 80–20 Sin Fuga · 3 Modelos Comparados</span>
+      <h1>Clasificación Supervisada de Hallazgos Clínicos en Radiografías Panorámicas Dentales</h1>
+      <p class="cover-subtitle">
+        Extracción de características radiómicas y análisis comparativo de <strong>Árbol de Decisión</strong>, <strong>Random Forest</strong> y <strong>Red Neuronal Artificial (MLP)</strong> para la identificación automática de Obturaciones, Implantes, Caries y Dientes Impactados.
+      </p>
+      <div class="cover-kpis">
+        <div class="cover-kpi"><div class="num">655</div><div class="lbl">Radiografías panorámicas únicas</div></div>
+        <div class="cover-kpi"><div class="num">4,666</div><div class="lbl">Regiones de interés (ROIs) válidas</div></div>
+        <div class="cover-kpi"><div class="num">45</div><div class="lbl">Características radiómicas por ROI</div></div>
+        <div class="cover-kpi"><div class="num">91.21%</div><div class="lbl">Exactitud en prueba (MLP ganador)</div></div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <div>
+        <strong>Autor(a):</strong> Sheyla Maryori [Apellidos]<br />
+        <strong>Metodología:</strong> KDD (<em>Knowledge Discovery in Databases</em> — Fayyad et al., 1996)
+      </div>
+      <div style="text-align:right;">
+        <strong>Repositorio GitHub:</strong> <a href="https://github.com/OwerSis/Radiografia_Odontologia" target="_blank">github.com/OwerSis/Radiografia_Odontologia</a><br />
+        <span style="font-size:12px; color:#cbd5e1;">Usa flechas ← / → para navegar · Clic en cualquier gráfico para ampliar · Tecla [N] notas</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: PROBLEMA Y RELEVANCIA ==================== -->
+  <section class="slide" data-title="Problema Clínico y 5 Casos de Uso" data-time="0:30 – 1:15" data-notes="Explica por qué este tema es altamente relevante en Odontología. Resalta los 5 casos de uso y conecta especialmente la formación estudiantil en la UNA Puno y la teleodontología en zonas rurales del Altiplano.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Introducción · Relevancia Odontológica</span>
+        <h2>Problema Clínico, Clases Objetivo y 5 Casos de Uso</h2>
+      </div>
+      <div class="header-meta">Diapositiva 2 / 14<br/>Contexto Clínico</div>
+    </div>
+    <div class="slide-body">
+      <div class="card accent-blue">
+        <h3>¿Por qué automatizar el análisis de radiografías panorámicas?</h3>
+        <p>Las ortopantomografías permiten evaluar tejidos duros y blandos en una sola toma, pero su lectura manual consume tiempo y está sujeta a fatiga visual y variabilidad entre clínicos. Nuestro objetivo es <strong>clasificar automáticamente cuatro hallazgos clave</strong> usando aprendizaje supervisado.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="border-top:4px solid #2e86ab;">
+          <h3><span class="badge-class b-fill">Fillings</span></h3>
+          <p><strong>Obturaciones / Curaciones.</strong> Restauraciones coronarias con alta radiopacidad localizada.</p>
+        </div>
+        <div class="card" style="border-top:4px solid #28a745;">
+          <h3><span class="badge-class b-imp">Implant</span></h3>
+          <p><strong>Implantes Dentales.</strong> Fijaciones metálicas intraóseas muy radiopacas y verticales.</p>
+        </div>
+        <div class="card" style="border-top:4px solid #e63946;">
+          <h3><span class="badge-class b-cav">Cavity</span></h3>
+          <p><strong>Caries Dentales.</strong> Lesiones desmineralizadas que aparecen como zonas radiolúcidas (oscuras).</p>
+        </div>
+        <div class="card" style="border-top:4px solid #e07a22;">
+          <h3><span class="badge-class b-impact">Impacted Tooth</span></h3>
+          <p><strong>Dientes Impactados.</strong> Piezas retenidas (p. ej. terceros molares), inclinadas y posteriores.</p>
+        </div>
+      </div>
+
+      <div class="grid-5">
+        <div class="card accent-green"><h3>1. Clínica Dental</h3><p>Apoyo diagnóstico rápido y planes de tratamiento consistentes.</p></div>
+        <div class="card accent-green"><h3>2. Educación</h3><p>Retroalimentación inmediata en prácticas de radiología (UNA Puno).</p></div>
+        <div class="card accent-green"><h3>3. Teleodontología</h3><p>Diagnóstico preliminar en zonas rurales del Altiplano sin especialistas.</p></div>
+        <div class="card accent-green"><h3>4. Seguros</h3><p>Verificación objetiva de tratamientos y reducción de fraude.</p></div>
+        <div class="card accent-green"><h3>5. Investigación</h3><p>Análisis epidemiológico masivo de salud bucal y tratamientos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: METODOLOGÍA KDD ==================== -->
+  <section class="slide" data-title="Metodología KDD y Reto Técnico" data-time="1:15 – 2:00" data-notes="Explica el reto técnico: el dataset original venía para detección de objetos (YOLO/SSD), pero el proyecto exige Árbol, Random Forest y MLP. Muestra cómo las 5 fases de KDD resuelven esa brecha de manera reproducible.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Metodología · Proceso KDD (Fayyad et al., 1996)</span>
+        <h2>Flujo Completo KDD: De Detección de Objetos a Clasificación Supervisada</h2>
+      </div>
+      <div class="header-meta">Diapositiva 3 / 14<br/>Arquitectura del Flujo</div>
+    </div>
+    <div class="slide-body">
+      <div class="fig-card" style="flex:1.15;">
+        <span class="zoom-hint">Clic para ampliar</span>
+        <img src="imagenes/fig1_flujo_kdd.png" alt="Flujo KDD" onclick="openLightbox(this)" />
+        <div class="fig-caption"><strong>Figura 1:</strong> Cinco fases secuenciales e iterativas del proceso KDD adaptadas a radiografías panorámicas dentales.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card accent-amber">
+          <h3>El Reto Técnico Original</h3>
+          <p>El dataset de Kaggle/Roboflow fue creado para <strong>detección de objetos (YOLO/SSD)</strong>: una misma panorámica mezcla varias clases (774 de 1,269 imágenes tienen &gt;1 clase). Los algoritmos tabulares obligatorios no pueden leer imágenes crudas multietiqueta directamente.</p>
+        </div>
+        <div class="card accent-green">
+          <h3>Nuestra Solución Metodológica</h3>
+          <p>Recortamos cada caja anotada (ROI individual con una sola clase), depuramos duplicados aumentados y transformamos cada recorte en un <strong>vector de 45 variables radiómicas interpretables</strong>, permitiendo que los 3 modelos compitan en igualdad de condiciones sobre la misma partición 80–20.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: FASE 1 SELECCIÓN ==================== -->
+  <section class="slide" data-title="Fase 1 KDD: Selección de Datos" data-time="2:00 – 2:45" data-notes="Muestra la tabla del corpus original (1,269 JPG y 9,283 recuadros) y señala en la Figura 2 cómo en una sola radiografía conviven Caries, Obturaciones, Implante y Diente Impactado, y cómo lucen sus recortes individuales.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 1 KDD · Selección y Descripción</span>
+        <h2>Auditoría del Corpus Original y Ejemplos Visuales de ROIs</h2>
+      </div>
+      <div class="header-meta">Diapositiva 4 / 14<br/>Fase 1 · Selección</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-img" style="flex:1; min-height:0;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <table>
+            <thead>
+              <tr><th>Carpeta</th><th class="num-col">JPG</th><th class="num-col">Únicas</th><th class="num-col">Recuadros</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>train/</code></td><td class="num-col">1,075</td><td class="num-col">461</td><td class="num-col">8,030</td></tr>
+              <tr><td><code>valid/</code></td><td class="num-col">121</td><td class="num-col">121</td><td class="num-col">780</td></tr>
+              <tr><td><code>test/</code></td><td class="num-col">73</td><td class="num-col">73</td><td class="num-col">473</td></tr>
+              <tr class="highlight-row"><td>Total crudo</td><td class="num-col">1,269</td><td class="num-col">655</td><td class="num-col">9,283</td></tr>
+            </tbody>
+          </table>
+          <div class="card accent-blue">
+            <h3>Estructura de <code>_annotations.csv</code></h3>
+            <ul>
+              <li>Resolución uniforme: <strong>512 × 256 px</strong> (escala de grises).</li>
+              <li>Columnas: <code>filename</code>, <code>width</code>, <code>height</code>, <code>class</code>, <code>xmin, ymin, xmax, ymax</code>.</li>
+              <li><strong>0 pacientes solapados</strong> entre las 3 carpetas originales.</li>
+            </ul>
+          </div>
+          <div class="card accent-amber">
+            <h3>Hallazgo clave en <code>train/</code></h3>
+            <p>Los 1,075 archivos de <code>train/</code> son en realidad <strong>461 radiografías únicas</strong> repetidas ~2–3 veces por <em>data augmentation</em> (espejo horizontal y volteo vertical).</p>
+          </div>
+        </div>
+        <div class="fig-card" style="height:100%;">
+          <span class="zoom-hint">Clic para ampliar</span>
+          <img src="imagenes/fig2_muestras_clases.png" alt="Muestras por clase" onclick="openLightbox(this)" />
+          <div class="fig-caption"><strong>Figura 2:</strong> Radiografía panorámica ejemplo (<code>0509</code>) con bounding boxes y galería de recortes individuales (ROIs).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: FASE 2 LIMPIEZA ==================== -->
+  <section class="slide" data-title="Fase 2 KDD: Preprocesamiento y Limpieza" data-time="2:45 – 3:35" data-notes="Destaca las 4 acciones concretas de limpieza: 0 nulos, eliminación de las 614 copias aumentadas para evitar data leakage, eliminación de las 4 cajas corruptas (incluso una de alto 0 px) y el respaldo físico de los 4,666 recortes en recortes/.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 2 KDD · Preprocesamiento y Limpieza</span>
+        <h2>Depuración Anti-Fuga de Datos y Generación de 4,666 Recortes (ROIs)</h2>
+      </div>
+      <div class="header-meta">Diapositiva 5 / 14<br/>Fase 2 · Limpieza</div>
+    </div>
+    <div class="slide-body">
+      <div class="kpi-row">
+        <div class="kpi-box red"><div class="val">−614</div><div class="sub">Copias aumentadas eliminadas</div></div>
+        <div class="kpi-box amber"><div class="val">−4</div><div class="sub">Cajas degeneradas (&lt;5 px)</div></div>
+        <div class="kpi-box"><div class="val">655</div><div class="sub">Radiografías únicas derechas</div></div>
+        <div class="kpi-box green"><div class="val">4,666</div><div class="sub">ROIs válidos guardados</div></div>
+      </div>
+
+      <div class="grid-2" style="flex:1;">
+        <div class="card accent-red">
+          <h3>¿Por qué eliminamos las 614 copias aumentadas?</h3>
+          <ul>
+            <li>En <code>train/</code>, cada paciente aparecía hasta 3 veces: original, espejo izquierda–derecha y <strong>volteada de cabeza</strong>.</li>
+            <li>Si mezclábamos todo para hacer el split 80–20, un paciente caería en entrenamiento y su copia en prueba (<strong>data leakage</strong>).</li>
+            <li>Seleccionamos <strong>1 sola versión canónica en orientación anatómica derecha</strong> por cada <code>base_id</code> → 655 radiografías limpias (4,670 recuadros).</li>
+          </ul>
+        </div>
+        <div class="card accent-green">
+          <h3>Auditoría de calidad y carpeta <code>recortes/</code></h3>
+          <ul>
+            <li><strong>Valores nulos:</strong> 0 detectados. <strong>Fuera de rango:</strong> 0 anomalías.</li>
+            <li><strong>Cajas corruptas eliminadas (4):</strong> registros con ancho o alto &lt;5 px (incluyendo altura <code>0 px</code> y artefactos <code>1×2</code>, <code>3×1</code>, <code>3×2</code> px).</li>
+            <li><strong>Respaldo físico:</strong> los <strong>4,666 recortes válidos</strong> se guardaron en <code>recortes/</code> por subcarpeta:
+              <br/><span class="badge-class b-fill">Fillings: 3,054</span> <span class="badge-class b-imp">Implant: 1,045</span> <span class="badge-class b-cav">Cavity: 313</span> <span class="badge-class b-impact">Impacted: 254</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="card accent-blue">
+        <p><strong>Cumplimiento de rúbrica:</strong> 4,666 registros válidos superan en más de <strong>23 veces</strong> el mínimo de 200 registros exigido, con una limpieza real y auditable.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6: FASE 3 EXTRACCIÓN RADIÓMICA ==================== -->
+  <section class="slide" data-title="Fase 3 KDD: 45 Características Radiómicas" data-time="3:35 – 4:30" data-notes="Explica la Forma B: cómo pasamos de mini-imágenes a un vector numérico de 45 características con sentido odontológico (radiopacidad, contraste local, GLCM, Sobel, LBP y geometría), mostrando la tabla real del CSV generado.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 3 KDD · Transformación e Ingeniería de Variables</span>
+        <h2>De Imágenes Recortadas a Vectores de 45 Características Radiómicas</h2>
+      </div>
+      <div class="header-meta">Diapositiva 6 / 14<br/>Forma B · Radiómica</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card accent-blue">
+          <h3>1. Intensidad / Radiopacidad (13)</h3>
+          <p>Media, desv. estándar, mediana, <code>P10–P90</code>, IQR, asimetría, curtosis, <code>pct_radiopaco</code> (≥200), <code>pct_muy_radiopaco</code> (≥230) y <code>pct_radiolucido</code> (≤80).</p>
+        </div>
+        <div class="card accent-blue">
+          <h3>2. Contraste Local y Perfil (8)</h3>
+          <p>Diferencia y puntaje Z vs. entorno de 10 px, <code>diff_centro_borde</code>, mitad sup./inf. y 4 bandas verticales (<code>banda_v1–v4</code>).</p>
+        </div>
+        <div class="card accent-green">
+          <h3>3. Textura GLCM (5)</h3>
+          <p>Contraste, homogeneidad, energía, correlación y entropía (16 niveles de gris, <em>Haralick et al., 1973</em>) sobre ROI 32×32.</p>
+        </div>
+        <div class="card accent-amber">
+          <h3>4. Gradientes Sobel (8)</h3>
+          <p>Magnitud media, std, <code>P90</code>, energía en 4 ángulos (0°, 45°, 90°, 135°) y <code>razon_bordes_vh</code> (captura inclinación y contornos).</p>
+        </div>
+        <div class="card accent-purple">
+          <h3>5. Micro-textura LBP (3)</h3>
+          <p>Patrones Binarios Locales de 8 vecinos (<em>Ojala et al., 2002</em>): media, desviación y proporción de zonas planas.</p>
+        </div>
+        <div class="card accent-green">
+          <h3>6. Geometría y Ubicación (8)</h3>
+          <p>Ancho, alto, área relativa, <code>relacion_aspecto</code> (ancho/alto), posición normalizada y distancia al centro (<code>dist_centro_x</code>).</p>
+        </div>
+      </div>
+
+      <div>
+        <table>
+          <thead>
+            <tr><th>ROI</th><th>ID Base</th><th class="num-col">media_gris</th><th class="num-col">pct_radiopaco</th><th class="num-col">glcm_contraste</th><th class="num-col">grad_media</th><th class="num-col">rel_aspecto</th><th class="num-col">dist_centro_x</th><th>Clase (Etiqueta)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>0674</td><td class="num-col">207.68</td><td class="num-col">0.620</td><td class="num-col">1.47</td><td class="num-col">109.0</td><td class="num-col">0.838</td><td class="num-col">0.128</td><td><span class="badge-class b-imp">Implant</span></td></tr>
+            <tr><td>2</td><td>0674</td><td class="num-col">186.24</td><td class="num-col">0.487</td><td class="num-col">1.00</td><td class="num-col">95.1</td><td class="num-col">0.792</td><td class="num-col">0.149</td><td><span class="badge-class b-fill">Fillings</span></td></tr>
+            <tr><td>76</td><td>0202</td><td class="num-col">213.78</td><td class="num-col">0.697</td><td class="num-col">0.35</td><td class="num-col">57.2</td><td class="num-col">0.828</td><td class="num-col">0.238</td><td><span class="badge-class b-impact">Impacted Tooth</span></td></tr>
+            <tr><td>99</td><td>0267</td><td class="num-col">155.53</td><td class="num-col">0.117</td><td class="num-col">0.70</td><td class="num-col">84.2</td><td class="num-col">0.634</td><td class="num-col">0.207</td><td><span class="badge-class b-cav">Cavity</span></td></tr>
+          </tbody>
+        </table>
+        <div class="fig-caption">Muestra real exportada en <code>dataset_radiografias_features.csv</code> (matriz final: <strong>4,666 filas × 45 variables numéricas + clase</strong>, 0 NaN/Inf).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7: PARTICIÓN 80-20 ==================== -->
+  <section class="slide" data-title="Partición 80–20 y Estandarización" data-time="4:30 – 5:10" data-notes="Enfatiza el cumplimiento exacto del 80–20 obligatorio usando StratifiedGroupKFold: 3,733 en entrenamiento y 933 en prueba, 0 radiografías compartidas y proporciones idénticas en las 4 clases. Menciona StandardScaler ajustado solo en entrenamiento.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 3 KDD · Partición 80–20 Reproducible</span>
+        <h2>División 80–20 Estratificada y Agrupada por Paciente + Estandarización</h2>
+      </div>
+      <div class="header-meta">Diapositiva 7 / 14<br/>0 Fuga de Pacientes</div>
+    </div>
+    <div class="slide-body">
+      <div class="fig-card" style="flex:1.05;">
+        <span class="zoom-hint">Clic para ampliar</span>
+        <img src="imagenes/fig3_distribucion_clases.png" alt="Distribución y partición 80-20" onclick="openLightbox(this)" />
+        <div class="fig-caption"><strong>Figura 3:</strong> Desbalanceo natural clínico (izquierda) y verificación de proporciones idénticas entre Train 80% y Test 20% (derecha).</div>
+      </div>
+      <div class="grid-2-wide">
+        <table>
+          <thead>
+            <tr><th>Clase</th><th class="num-col">Total</th><th class="num-col">Train (80%)</th><th class="num-col">Test (20%)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Fillings (Obturaciones)</td><td class="num-col">3,054 (65.45%)</td><td class="num-col">2,443 (65.44%)</td><td class="num-col">611 (65.49%)</td></tr>
+            <tr><td>Implant (Implantes)</td><td class="num-col">1,045 (22.40%)</td><td class="num-col">836 (22.39%)</td><td class="num-col">209 (22.40%)</td></tr>
+            <tr><td>Cavity (Caries)</td><td class="num-col">313 (6.71%)</td><td class="num-col">251 (6.72%)</td><td class="num-col">62 (6.65%)</td></tr>
+            <tr><td>Impacted Tooth</td><td class="num-col">254 (5.44%)</td><td class="num-col">203 (5.44%)</td><td class="num-col">51 (5.47%)</td></tr>
+            <tr class="highlight-row"><td>TOTAL (655 radiografías)</td><td class="num-col">4,666 (100%)</td><td class="num-col">3,733 (520 rad.)</td><td class="num-col">933 (135 rad.)</td></tr>
+          </tbody>
+        </table>
+        <div class="card accent-green">
+          <h3>Controles Estadísticos Aplicados</h3>
+          <ul>
+            <li><strong>Agrupación por paciente:</strong> <code>StratifiedGroupKFold(n_splits=5, random_state=42)</code> → <strong>0 radiografías compartidas</strong> entre train y test.</li>
+            <li><strong>Codificación:</strong> <code>LabelEncoder</code> para las 4 clases.</li>
+            <li><strong>Escalamiento Z-score:</strong> <code>StandardScaler</code> ajustado <em>exclusivamente</em> sobre el 80% de entrenamiento (indispensable para la Red Neuronal MLP).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8: ANÁLISIS EXPLORATORIO ==================== -->
+  <section class="slide" data-title="Análisis Exploratorio (Violines, Correlación, PCA)" data-time="5:10 – 5:55" data-notes="Explica la coherencia clínica de los violines: Caries es radiolúcida (oscura), Implante tiene mayor radiopacidad y contraste GLCM, Diente Impactado tiene relación de aspecto ~1.0 y mayor distancia al centro. Luego señala que en PCA 2D las clases se solapan, justificando modelos no lineales.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Análisis Exploratorio · Espacio Radiómico</span>
+        <h2>Distribuciones por Clase, Correlación de Pearson y Proyección PCA 2D</h2>
+      </div>
+      <div class="header-meta">Diapositiva 8 / 14<br/>EDA Visual</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3" style="flex:1; min-height:0;">
+        <div class="fig-card">
+          <span class="zoom-hint">Ampliar</span>
+          <img src="imagenes/fig4_violines_variables.png" alt="Violines" onclick="openLightbox(this)" />
+          <div class="fig-caption"><strong>Figura 4:</strong> Violines por clase. Caries = oscura/bajo contraste; Implantes = muy radiopacos; Impactados = anchos y posteriores.</div>
+        </div>
+        <div class="fig-card">
+          <span class="zoom-hint">Ampliar</span>
+          <img src="imagenes/fig5_correlacion.png" alt="Correlación" onclick="openLightbox(this)" />
+          <div class="fig-caption"><strong>Figura 5:</strong> Correlación de Pearson (<code>media_gris</code> vs <code>pct_radiopaco</code> r=0.72; geometría ortogonal |r|≤0.14).</div>
+        </div>
+        <div class="fig-card">
+          <span class="zoom-hint">Ampliar</span>
+          <img src="imagenes/fig6_pca_espacio.png" alt="PCA 2D" onclick="openLightbox(this)" />
+          <div class="fig-caption"><strong>Figura 6:</strong> PCA 2D (40.1% varianza). El solapamiento lineal anticipa ventaja para modelos no lineales (RF y MLP).</div>
+        </div>
+      </div>
+      <div class="card accent-blue">
+        <p><strong>Lectura clínica clave:</strong> Las características extraídas reflejan fielmente la semiología radiográfica odontológica, y la baja correlación entre geometría e intensidad confirma que ambos bloques aportan información complementaria no redundante.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 9: FASE 4 MODELADO Y CALIBRACIÓN ==================== -->
+  <section class="slide" data-title="Fase 4 KDD: Los 3 Modelos Obligatorios" data-time="5:55 – 6:50" data-notes="Detalla los 3 algoritmos exigidos y cómo justificamos sus hiperparámetros con validación cruzada interna 4-fold solo en entrenamiento: Gini (0.7671) ganó a Entropía (0.7627) en depth=9; RF converge a 300 árboles; MLP (45-64-32-4) con ReLU, Softmax y Adam converge limpiamente en 50 épocas.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 4 KDD · Minería de Datos</span>
+        <h2>Los 3 Modelos Obligatorios y Calibración por Validación Cruzada Interna</h2>
+      </div>
+      <div class="header-meta">Diapositiva 9 / 14<br/>Fase 4 · Modelado</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card accent-amber">
+          <h3>1. Árbol de Decisión</h3>
+          <ul>
+            <li><strong>Criterio:</strong> <strong>Gini</strong> (CV F1-macro 0.7671 vs. 0.7627 Entropía; sin logaritmos).</li>
+            <li><strong>Poda:</strong> <code>max_depth=9</code>, <code>min_samples_leaf=8</code> → <strong>111 hojas</strong>.</li>
+            <li><strong>Rol:</strong> Línea base 100% explicable.</li>
+          </ul>
+        </div>
+        <div class="card accent-green">
+          <h3>2. Random Forest</h3>
+          <ul>
+            <li><strong>Ensamble:</strong> <strong>300 árboles</strong> (<em>bagging</em> + bootstrap), criterio Gini.</li>
+            <li><strong>Control de sobreajuste:</strong> <code>max_depth=16</code>, <code>min_samples_leaf=2</code>, <code>max_features='sqrt'</code> (≈6 vars/nodo).</li>
+            <li><strong>Rol:</strong> Reduce varianza y cuantifica importancia de variables.</li>
+          </ul>
+        </div>
+        <div class="card accent-blue">
+          <h3>3. Red Neuronal (MLP)</h3>
+          <ul>
+            <li><strong>Arquitectura:</strong> <strong>45 → 64 → 32 → 4</strong> (2 capas ocultas).</li>
+            <li><strong>Activación:</strong> <strong>ReLU</strong> (ocultas) + <strong>Softmax</strong> (salida).</li>
+            <li><strong>Entrenamiento:</strong> Optimizador <strong>Adam</strong>, L2 (<code>α=0.001</code>), <em>early stopping</em> → convergió en <strong>50 épocas</strong> (loss 0.1286).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fig-card" style="flex:1; min-height:0;">
+        <span class="zoom-hint">Clic para ampliar</span>
+        <img src="imagenes/fig7_tuning_modelos.png" alt="Calibración de los 3 modelos" onclick="openLightbox(this)" />
+        <div class="fig-caption"><strong>Figura 7:</strong> Validación cruzada interna (4-fold agrupada por paciente dentro del 80% train): Gini vs. Entropía (izq.), árboles de RF (centro) y convergencia de pérdida/validación del MLP (der.).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 10: FASE 5 COMPARATIVA GLOBAL ==================== -->
+  <section class="slide" data-title="Fase 5 KDD: Comparativa Global (Prueba 20%)" data-time="6:50 – 7:35" data-notes="Muestra la tabla oficial sobre el 20% de prueba (n=933). Enfatiza la escalera ascendente: Árbol 84.14%, Random Forest 88.96% y Red Neuronal MLP 91.21% con 86.41% F1-macro y la menor brecha de sobreajuste (+2.36 pp vs +10.10 pp en RF).">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 5 KDD · Evaluación Comparativa</span>
+        <h2>Resultados Globales en el Conjunto de Prueba (20%, n = 933)</h2>
+      </div>
+      <div class="header-meta">Diapositiva 10 / 14<br/>Métricas Globales</div>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo (sobre la misma partición 80–20)</th>
+            <th class="num-col">Acc. Train</th>
+            <th class="num-col">Acc. Test</th>
+            <th class="num-col">Brecha</th>
+            <th class="num-col">Prec. (M)</th>
+            <th class="num-col">Rec. (M)</th>
+            <th class="num-col">F1 (M)</th>
+            <th class="num-col">F1 (W)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Árbol de Decisión (Gini, depth=9)</td>
+            <td class="num-col">91.03%</td>
+            <td class="num-col">84.14%</td>
+            <td class="num-col">+6.89 pp</td>
+            <td class="num-col">78.27%</td>
+            <td class="num-col">75.60%</td>
+            <td class="num-col">76.81%</td>
+            <td class="num-col">83.97%</td>
+          </tr>
+          <tr>
+            <td>Random Forest (300 árboles, depth=16)</td>
+            <td class="num-col">99.06%</td>
+            <td class="num-col">88.96%</td>
+            <td class="num-col">+10.10 pp</td>
+            <td class="num-col">86.92%</td>
+            <td class="num-col">80.42%</td>
+            <td class="num-col">83.38%</td>
+            <td class="num-col">88.73%</td>
+          </tr>
+          <tr class="highlight-row">
+            <td>★ Red Neuronal MLP (45–64–32–4, ReLU, Adam)</td>
+            <td class="num-col">93.57%</td>
+            <td class="num-col">91.21%</td>
+            <td class="num-col">+2.36 pp</td>
+            <td class="num-col">89.33%</td>
+            <td class="num-col">84.06%</td>
+            <td class="num-col">86.41%</td>
+            <td class="num-col">91.04%</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="fig-card" style="flex:1; min-height:0;">
+        <span class="zoom-hint">Clic para ampliar</span>
+        <img src="imagenes/fig9_comparativa_modelos.png" alt="Comparativa de modelos" onclick="openLightbox(this)" />
+        <div class="fig-caption"><strong>Figura 9:</strong> Progresión clara de las 5 métricas globales (izquierda) y del F1-score por clase odontológica (derecha).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 11: MATRICES DE CONFUSIÓN Y CLASES ==================== -->
+  <section class="slide" data-title="Matrices de Confusión y Sensibilidad Clínica" data-time="7:35 – 8:15" data-notes="Explica la diagonal principal de las 3 matrices: MLP logra 95.7% en Obturaciones, 88.2% en Diente Impactado (F1=90.0%) y 86.1% en Implantes, reduciendo casi a la mitad las confusiones Implante->Obturación (52 a 27). Menciona el experimento clínico con MLP balanceado que sube Recall de Caries a 82.3%.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 5 KDD · Análisis de Errores por Clase</span>
+        <h2>Matrices de Confusión y Desempeño por Hallazgo Odontológico</h2>
+      </div>
+      <div class="header-meta">Diapositiva 11 / 14<br/>Análisis Clínico</div>
+    </div>
+    <div class="slide-body">
+      <div class="fig-card" style="flex:1.08; min-height:0;">
+        <span class="zoom-hint">Clic para ampliar</span>
+        <img src="imagenes/fig8_matrices_confusion.png" alt="Matrices de confusión" onclick="openLightbox(this)" />
+        <div class="fig-caption"><strong>Figura 8:</strong> Matrices de confusión sobre el conjunto de prueba (n = 933) mostrando conteos absolutos y sensibilidad (%) por fila.</div>
+      </div>
+
+      <div class="grid-2-wide">
+        <table>
+          <thead>
+            <tr><th>Clase (Soporte)</th><th class="num-col">Árbol F1</th><th class="num-col">RF F1</th><th class="num-col">MLP Rec.</th><th class="num-col">MLP F1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Caries (62)</td><td class="num-col">67.83%</td><td class="num-col"><strong>74.14%</strong></td><td class="num-col">66.13%</td><td class="num-col">73.87%</td></tr>
+            <tr><td>Obturaciones (611)</td><td class="num-col">88.96%</td><td class="num-col">92.39%</td><td class="num-col">95.74%</td><td class="num-col"><strong>93.98%</strong></td></tr>
+            <tr><td>D. Impactado (51)</td><td class="num-col">73.79%</td><td class="num-col">83.33%</td><td class="num-col">88.24%</td><td class="num-col"><strong>90.00%</strong></td></tr>
+            <tr><td>Implantes (209)</td><td class="num-col">76.66%</td><td class="num-col">83.67%</td><td class="num-col">86.12%</td><td class="num-col"><strong>87.80%</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="card accent-amber">
+          <h3>Análisis Clínico de Tamizaje (MLP Balanceado)</h3>
+          <p>Las confusiones principales ocurren entre <em>Caries</em> u <em>Implantes</em> frente a <em>Obturaciones</em> (clase mayoritaria). Al entrenar una variante MLP con <code>sample_weight='balanced'</code>, la sensibilidad en <strong>Caries sube de 66.1% a 82.3%</strong> y en <strong>Diente Impactado a 90.2%</strong> (Acc 88.1%), útil cuando se prioriza no omitir patologías activas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 12: INTERPRETABILIDAD RANDOM FOREST ==================== -->
+  <section class="slide" data-title="Interpretabilidad: Top 15 Random Forest" data-time="8:15 – 8:40" data-notes="Muestra la Figura 10 dedicada únicamente al Top 15 de Random Forest. Explica los 3 bloques ganadores: orientación de bordes (razon_bordes_vh 7.97%, ori_0 7.43%), radiopacidad (pct_muy_radiopaco 7.23%, diff_centro_borde 6.68%) y geometría (relacion_aspecto 4.74%, dist_centro_x 2.94%).">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 5 KDD · Interpretabilidad Clínica</span>
+        <h2>Top 15 Características Radiómicas más Discriminativas (Random Forest)</h2>
+      </div>
+      <div class="header-meta">Diapositiva 12 / 14<br/>Feature Importance</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-img" style="flex:1; min-height:0;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card accent-blue">
+            <h3>1. Orientación de Bordes (Sobel)</h3>
+            <p><code>razon_bordes_vh</code> (<strong>7.97%</strong>), <code>ori_0</code> (<strong>7.43%</strong>) y <code>ori_90</code> (<strong>4.77%</strong>) lideran el ranking: distinguen piezas verticales de molares impactados inclinados y contornos metálicos rectos.</p>
+          </div>
+          <div class="card accent-green">
+            <h3>2. Radiopacidad y Contraste Interno</h3>
+            <p><code>pct_muy_radiopaco</code> (<strong>7.23%</strong>), <code>diff_centro_borde</code> (<strong>6.68%</strong>) y <code>pct_radiopaco</code> (<strong>4.81%</strong>) separan implantes/obturaciones brillantes de caries radiolúcidas.</p>
+          </div>
+          <div class="card accent-amber">
+            <h3>3. Geometría y Posición Anatómica</h3>
+            <p><code>relacion_aspecto</code> (<strong>4.74%</strong>), <code>alto_px</code> (<strong>4.35%</strong>) y <code>dist_centro_x</code> (<strong>2.94%</strong>) refinan la identificación de terceros molares posteriores impactados.</p>
+          </div>
+        </div>
+        <div class="fig-card" style="height:100%;">
+          <span class="zoom-hint">Clic para ampliar</span>
+          <img src="imagenes/fig10_importancia_variables.png" alt="Top 15 Random Forest" onclick="openLightbox(this)" />
+          <div class="fig-caption"><strong>Figura 10:</strong> Importancia relativa de las 15 características más influyentes en Random Forest (300 árboles).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 13: ÁRBOL DE DECISIÓN COMPLETO ==================== -->
+  <section class="slide" data-title="Árbol de Decisión Completo (Todas sus Ramas)" data-time="8:40 – 9:00" data-notes="Muestra la Figura 11 con las 111 hojas y 9 niveles completos del Árbol de Decisión (Gini). Si quieres en el video, haz clic sobre la imagen para abrir el zoom interactivo y señalar el nodo raíz (razon_bordes_vh <= 2.36) y la regla del nivel 2 que aísla Caries con 96% de pureza.">
+    <div class="slide-header">
+      <div>
+        <span class="phase-badge">Fase 5 KDD · Visualización Integral de Reglas</span>
+        <h2>Árbol de Decisión Completo — Criterio Gini (Profundidad 9 · 111 Hojas)</h2>
+      </div>
+      <div class="header-meta">Diapositiva 13 / 14<br/>Clic para Zoom Interactivo</div>
+    </div>
+    <div class="slide-body">
+      <div class="fig-card" style="flex:1; min-height:0;">
+        <span class="zoom-hint">🔍 Haz clic aquí para explorar con Zoom</span>
+        <img src="imagenes/fig11_arbol_decision_completo.png" alt="Árbol de Decisión Completo" onclick="openLightbox(this)" />
+        <div class="fig-caption"><strong>Figura 11:</strong> Todas las ramas del Árbol de Decisión (naranja = Caries, verde = Obturación, azul = Impactado, magenta = Implante).</div>
+      </div>
+      <div class="grid-3">
+        <div class="card accent-green"><p><strong>Nodo raíz:</strong> <code>razon_bordes_vh &lt;= 2.36</code> separa estructuras verticales (63.6%) de horizontales/inclinadas (36.4%).</p></div>
+        <div class="card accent-red"><p><strong>Regla clave para Caries (Nivel 2):</strong> <code>pct_muy_radiopaco &lt;= 0.02</code> aísla un nodo con <strong>96% de pureza para Caries</strong>.</p></div>
+        <div class="card accent-purple"><p><strong>Control de poda:</strong> <code>max_depth=9</code> y <code>min_samples_leaf=8</code> producen 111 hojas equilibrando explicabilidad y precisión (84.14%).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 14: CONCLUSIONES Y CIERRE ==================== -->
+  <section class="slide slide-cover" data-title="Conclusiones y Recursos Públicos" data-time="9:00 – 9:30" data-notes="Cierra resumiendo los 3 logros (flujo KDD sin data leakage, 45 características radiómicas con sentido clínico y victoria clara de la Red Neuronal MLP con 91.21% Acc y 86.41% F1-macro), muestra el repositorio GitHub y agradece al docente.">
+    <div class="cover-top">
+      <span>Conclusiones y Sustentación Final</span>
+      <span>Diapositiva 14 / 14 · Cierre</span>
+    </div>
+
+    <div class="cover-main" style="max-width:1100px;">
+      <span class="cover-pill">Modelo Recomendado: Red Neuronal Artificial MLP (45–64–32–4)</span>
+      <h1 style="font-size:clamp(24px, 3vw, 36px); margin-bottom:18px;">Conclusiones Principales del Proyecto</h1>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="cover-kpi" style="padding:16px 18px;">
+          <div style="font-size:15px; font-weight:700; color:#86efac; margin-bottom:6px;">1. Rigor KDD y Cero Fuga de Datos</div>
+          <p style="font-size:13.5px; color:#e2e8f0; line-height:1.45;">Eliminar 614 copias aumentadas y 4 cajas inválidas, junto con la partición 80–20 agrupada por paciente (0 solapamiento), garantizó métricas reales y reproducibles sobre 4,666 ROIs.</p>
+        </div>
+        <div class="cover-kpi" style="padding:16px 18px;">
+          <div style="font-size:15px; font-weight:700; color:#7dd3fc; margin-bottom:6px;">2. Superioridad de la Red Neuronal MLP</div>
+          <p style="font-size:13.5px; color:#e2e8f0; line-height:1.45;">Superó a Random Forest (88.96%) y al Árbol (84.14%), logrando <strong>91.21% de exactitud</strong>, <strong>86.41% de F1-macro</strong>, <strong>91.04% de F1-weighted</strong> y la menor brecha de sobreajuste (<strong>+2.36 pp</strong>).</p>
+        </div>
+        <div class="cover-kpi" style="padding:16px 18px;">
+          <div style="font-size:15px; font-weight:700; color:#fde68a; margin-bottom:6px;">3. Validez Clínica y Complementariedad</div>
+          <p style="font-size:13.5px; color:#e2e8f0; line-height:1.45;">Las variables más decisivas (bordes, radiopacidad y geometría) coinciden con la semiología radiológica real. Random Forest y el Árbol complementan al MLP como auditoría explicable.</p>
+        </div>
+        <div class="cover-kpi" style="padding:16px 18px;">
+          <div style="font-size:15px; font-weight:700; color:#f9a8d4; margin-bottom:6px;">4. Impacto y Trabajo Futuro</div>
+          <p style="font-size:13.5px; color:#e2e8f0; line-height:1.45;">Base sólida para apoyo diagnóstico, docencia en la UNA Puno y teleodontología. A futuro: ampliar muestras de caries incipientes e integrar detección automática de ROIs.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <div>
+        <strong>¡Muchas gracias por su atención!</strong><br />
+        Sheyla Maryori [Apellidos] · Odontología – UNA Puno
+      </div>
+      <div style="text-align:right;">
+        <strong>Código, Notebook, Dataset e Informe en GitHub:</strong><br />
+        <a href="https://github.com/OwerSis/Radiografia_Odontologia" target="_blank">https://github.com/OwerSis/Radiografia_Odontologia</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Presenter Notes Drawer -->
+<div class="notes-panel" id="notesPanel">
+  <h4><span>Notas para Exponer</span><span id="notesTime"></span></h4>
+  <div id="notesText"></div>
+</div>
+
+<!-- Bottom Controls -->
+<div class="controls">
+  <div class="ctrl-group">
+    <button class="btn" onclick="prevSlide()">← Anterior</button>
+    <button class="btn" onclick="nextSlide()">Siguiente →</button>
+    <span id="slideCounter" style="margin-left:8px; font-weight:700; color:#fff;">1 / 14</span>
+    <span id="slideTitleBar" style="margin-left:8px; color:#94a3b8;"></span>
+  </div>
+  <div class="ctrl-group">
+    <span class="timer-pill" id="timerBtn" title="Clic para iniciar/pausar temporizador de 10 min" onclick="toggleTimer()">⏱ 00:00 / 10:00</span>
+    <button class="btn" id="notesBtn" onclick="toggleNotes()">Notas [N]</button>
+    <button class="btn" onclick="toggleOverview()">Índice [G]</button>
+    <button class="btn" onclick="toggleFullscreen()">Pantalla Completa [F]</button>
+  </div>
+</div>
+
+<!-- Zoomable Image Lightbox -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-bar">
+    <span id="lightboxTitle" style="font-weight:700;">Vista ampliada</span>
+    <div class="ctrl-group">
+      <button class="btn" onclick="zoomImg(-25)">− Alejar</button>
+      <button class="btn" onclick="resetZoom()">Ajustar</button>
+      <button class="btn" onclick="zoomImg(25)">+ Acercar</button>
+      <button class="btn" onclick="zoomImg(120)">Zoom Árbol (220%)</button>
+      <button class="btn" style="background:#dc2626;" onclick="closeLightbox()">Cerrar [Esc]</button>
+    </div>
+  </div>
+  <div class="lightbox-canvas" id="lightboxCanvas" onclick="if(event.target===this) closeLightbox()">
+    <img id="lightboxImg" src="" alt="Ampliación" style="width:92%;" />
+  </div>
+</div>
+
+<!-- Overview Modal -->
+<div class="overview-modal" id="overviewModal" onclick="if(event.target===this) toggleOverview()">
+  <div style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; color:#fff;">
+    <h2 style="font-size:20px;">Índice de Diapositivas (14 slides · Tiempo sugerido ~9:00 min)</h2>
+    <button class="btn" onclick="toggleOverview()">Cerrar [G]</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  let current = 0;
+  let zoomPct = 92;
+  let timerSec = 0;
+  let timerInt = null;
+
+  function renderSlide(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle("active", i === current));
+    const s = slides[current];
+    document.getElementById("slideCounter").textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById("slideTitleBar").textContent = `· ${s.dataset.title || ""}`;
+    document.getElementById("progressBar").style.width = `${((current + 1) / slides.length) * 100}%`;
+    document.getElementById("notesTime").textContent = `Tiempo sugerido: ${s.dataset.time || ""}`;
+    document.getElementById("notesText").textContent = s.dataset.notes || "";
+  }
+
+  function nextSlide() { renderSlide(current + 1); }
+  function prevSlide() { renderSlide(current - 1); }
+
+  function toggleNotes() {
+    const p = document.getElementById("notesPanel");
+    p.classList.toggle("open");
+    document.getElementById("notesBtn").classList.toggle("active-btn", p.classList.contains("open"));
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  function openLightbox(imgEl) {
+    document.getElementById("lightboxImg").src = imgEl.src;
+    document.getElementById("lightboxTitle").textContent = imgEl.alt || "Imagen ampliada";
+    zoomPct = 92;
+    document.getElementById("lightboxImg").style.width = zoomPct + "%";
+    document.getElementById("lightbox").classList.add("open");
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("open");
+  }
+
+  function zoomImg(delta) {
+    zoomPct = Math.max(40, Math.min(350, zoomPct + delta));
+    document.getElementById("lightboxImg").style.width = zoomPct + "%";
+  }
+
+  function resetZoom() {
+    zoomPct = 92;
+    document.getElementById("lightboxImg").style.width = zoomPct + "%";
+  }
+
+  function toggleOverview() {
+    const modal = document.getElementById("overviewModal");
+    modal.classList.toggle("open");
+    if (modal.classList.contains("open")) {
+      const grid = document.getElementById("overviewGrid");
+      grid.innerHTML = "";
+      slides.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "ov-item" + (i === current ? " current" : "");
+        div.innerHTML = `<div class="ov-num">Slide ${i + 1}</div><div class="ov-title">${s.dataset.title}</div><div class="ov-time">⏱ ${s.dataset.time}</div>`;
+        div.onclick = () => { renderSlide(i); toggleOverview(); };
+        grid.appendChild(div);
+      });
+    }
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById("timerBtn");
+    if (timerInt) {
+      clearInterval(timerInt);
+      timerInt = null;
+      return;
+    }
+    timerInt = setInterval(() => {
+      timerSec++;
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      btn.textContent = `⏱ ${m}:${s} / 10:00`;
+      btn.classList.remove("warn", "over");
+      if (timerSec >= 600) btn.classList.add("over");
+      else if (timerSec >= 510) btn.classList.add("warn");
+    }, 1000);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (document.getElementById("lightbox").classList.contains("open")) {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "+" || e.key === "=") zoomImg(25);
+      if (e.key === "-") zoomImg(-25);
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); nextSlide(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prevSlide(); }
+    else if (e.key.toLowerCase() === "n") toggleNotes();
+    else if (e.key.toLowerCase() === "f") toggleFullscreen();
+    else if (e.key.toLowerCase() === "g") toggleOverview();
+    else if (e.key === "Escape") document.getElementById("overviewModal").classList.remove("open");
+  });
+
+  renderSlide(0);
+</script>
+</body>
+</html>
