@@ -1,0 +1,523 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{geometry}
+\geometry{left=1.9cm, right=1.9cm, top=1.8cm, bottom=1.9cm, headheight=15pt}
+\usepackage{setspace}
+\setstretch{1.26}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+% Paleta institucional sobria (a juego con la presentacion)
+\definecolor{Navy}{HTML}{1B365D}
+\definecolor{InkStrong}{HTML}{0F1B2D}
+\definecolor{InkBody}{HTML}{1F2933}
+\definecolor{Muted}{HTML}{5A6573}
+\definecolor{Burgundy}{HTML}{8B2635}
+\definecolor{PanelBg}{HTML}{F5F7FA}
+\definecolor{RuleCol}{HTML}{D5DCE4}
+\definecolor{SoftBurgundy}{HTML}{FBF5F6}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Navy,
+  urlcolor=Navy,
+  pdftitle={Guion de Sustentacion por Diapositiva - Clasificacion Supervisada de Radiografias Dentales},
+  pdfauthor={Sheyla Maryori}
+}
+
+\color{InkBody}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\sloppy
+
+% Encabezado y pie de pagina
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{Muted}Guion de Sustentación · Clasificación Supervisada de Radiografías Dentales (KDD)}
+\fancyhead[R]{\footnotesize\color{Muted}UNA Puno · Inteligencia Artificial}
+\fancyfoot[L]{\footnotesize\color{Muted}Sheyla Maryori · Escuela Profesional de Odontología}
+\fancyfoot[R]{\footnotesize\bfseries\color{Navy}Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleCol}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{RuleCol}\leaders\hrule height \footrulewidth\hfill}}
+
+% Macro para acotaciones de exposicion (faciles de distinguir al leer)
+\newcommand{\cue}[1]{{\small\itshape\color{Burgundy}[#1]}}
+\newcommand{\key}[1]{{\bfseries\color{InkStrong}#1}}
+\newcommand{\code}[1]{{\ttfamily\small\color{Navy}#1}}
+
+% Encabezado de cada diapositiva
+\newcommand{\slideheader}[4]{%
+  \newpage
+  \begin{tcolorbox}[
+    enhanced,
+    colback=PanelBg,
+    colframe=RuleCol,
+    boxrule=0.6pt,
+    borderline west={3.5pt}{0pt}{Navy},
+    arc=2pt,
+    left=12pt, right=12pt, top=9pt, bottom=9pt,
+    after skip=10pt
+  ]
+    {\footnotesize\bfseries\color{Burgundy}DIAPOSITIVA #1 / 14 \hfill TIEMPO SUGERIDO: #3}\\[4pt]
+    {\Large\bfseries\color{InkStrong}#2}\\[5pt]
+    {\small\color{Muted}\textbf{En pantalla:} #4}
+  \end{tcolorbox}
+  {\footnotesize\bfseries\color{Navy}\MakeUppercase{Qué decir (guion de lectura natural)}}\par\vspace{2pt}
+}
+
+% Caja de apoyo rapido al pie de cada diapositiva
+\newtcolorbox{apoyobox}[1][Apoyo rápido y transición]{
+  enhanced,
+  colback=SoftBurgundy,
+  colframe=RuleCol,
+  borderline west={2.5pt}{0pt}{Burgundy},
+  boxrule=0.5pt,
+  arc=2pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt,
+  fonttitle=\footnotesize\bfseries\color{Burgundy},
+  title={#1}
+}
+
+\begin{document}
+
+% ==================== PAGINA 1: PORTADA Y CRONOGRAMA ====================
+\thispagestyle{empty}
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=white,
+  colframe=RuleCol,
+  boxrule=0.6pt,
+  borderline west={6pt}{0pt}{Navy},
+  arc=0pt,
+  left=16pt, right=14pt, top=14pt, bottom=14pt
+]
+  {\footnotesize\bfseries\color{Burgundy}GUION PROFESIONAL DE SUSTENTACIÓN · GUÍA POR DIAPOSITIVA}\\[6pt]
+  {\LARGE\bfseries\color{InkStrong}Clasificación Supervisada de Hallazgos Clínicos en Radiografías Panorámicas Dentales (Proceso KDD)}\\[8pt]
+  {\normalsize\color{Muted}
+    \textbf{Autor(a):} Sheyla Maryori [Completar Apellidos] \quad|\quad
+    \textbf{Institución:} Universidad Nacional del Altiplano -- Escuela Profesional de Odontología\\
+    \textbf{Curso:} Inteligencia Artificial \quad|\quad
+    \textbf{Duración objetivo:} 9 min 00 s -- 9 min 30 s (límite estricto: $\le 10$ min)
+  }
+\end{tcolorbox}
+
+\vspace{4pt}
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=PanelBg,
+  colframe=RuleCol,
+  boxrule=0.5pt,
+  borderline north={2pt}{0pt}{Navy},
+  arc=2pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt
+]
+  {\small\bfseries\color{InkStrong}Guía rápida antes de presionar ``Grabar''}\vspace{3pt}
+  \begin{itemize}[leftmargin=16pt, itemsep=2.5pt, topsep=2pt, parsep=0pt]
+    \small
+    \item \textbf{Cómo usar la presentación HTML:} abre \code{presentacion\_sustentacion.html} en Chrome o Edge y presiona la tecla \key{F} (o \key{F11}) para pantalla completa limpia. Avanza con \key{$\rightarrow$} o \key{Espacio}, retrocede con \key{$\leftarrow$}. Si deseas acercar cualquier figura (especialmente el Árbol completo en la Diapositiva 13), haz \key{clic sobre la imagen} y cierra con \key{Esc}.
+    \item \textbf{Cómo leer este guion:} cada una de las 14 diapositivas ocupa \textbf{una página exacta} (Páginas 2 a 15). Las palabras en \key{negrita} son tus anclas visuales; las notas en \cue{cursiva entre corchetes} son indicaciones para ti y \textbf{no se leen en voz alta}.
+    \item \textbf{Regla de rúbrica (4 puntos):} mantén el video por debajo de \textbf{10:00 minutos}, verifica audio claro en una prueba de 10 segundos y configura los enlaces de Drive/YouTube como \textbf{``Cualquier persona con el enlace puede ver''}.
+  \end{itemize}
+\end{tcolorbox}
+
+\vspace{6pt}
+{\small\bfseries\color{Navy}\MakeUppercase{Mapa de tiempos -- Cronograma de las 14 diapositivas}}\vspace{4pt}
+
+{\footnotesize
+\begin{tabular}{@{}cllcc@{}}
+  \toprule
+  \textbf{Diap.} & \textbf{Título en pantalla} & \textbf{Recurso visual principal} & \textbf{Ventana} & \textbf{Dur.} \\
+  \midrule
+  01 & Portada y métricas globales & 4 KPIs + enlace GitHub & 0:00 -- 0:30 & 30 s \\
+  02 & Problema clínico, clases y 5 casos de uso & 4 clases + 5 aplicaciones & 0:30 -- 1:15 & 45 s \\
+  03 & Metodología KDD y reto técnico & Figura 1 (Flujo KDD) & 1:15 -- 2:00 & 45 s \\
+  04 & Fase 1 KDD: Auditoría del corpus & Tabla 1 + Figura 2 (ROIs) & 2:00 -- 2:45 & 45 s \\
+  05 & Fase 2 KDD: Limpieza anti-fuga & 4 KPIs + carpeta \code{recortes/} & 2:45 -- 3:35 & 50 s \\
+  06 & Fase 3 KDD: 45 características radiómicas & 6 bloques + muestra CSV & 3:35 -- 4:30 & 55 s \\
+  07 & Partición 80--20 y estandarización & Figura 3 + Tabla 80--20 & 4:30 -- 5:10 & 40 s \\
+  08 & Análisis exploratorio (EDA visual) & Figuras 4, 5 y 6 (PCA 2D) & 5:10 -- 5:55 & 45 s \\
+  09 & Fase 4 KDD: Los 3 modelos y calibración & 3 tarjetas + Figura 7 (CV) & 5:55 -- 6:50 & 55 s \\
+  10 & Fase 5 KDD: Comparativa global (20\,\%) & Tabla global + Figura 9 & 6:50 -- 7:35 & 45 s \\
+  11 & Matrices de confusión y tamizaje clínico & Figura 8 + tabla por clase & 7:35 -- 8:15 & 40 s \\
+  12 & Interpretabilidad: Top 15 Random Forest & Figura 10 (Top 15 RF) & 8:15 -- 8:40 & 25 s \\
+  13 & Árbol de Decisión completo (111 hojas) & Figura 11 (Zoom interactivo) & 8:40 -- 9:00 & 20 s \\
+  14 & Conclusiones y repositorio público & 4 conclusiones + GitHub & 9:00 -- 9:30 & 30 s \\
+  \bottomrule
+\end{tabular}
+}
+
+\vspace{6pt}
+{\footnotesize\color{Muted}\textbf{Anexo incluido (Página 16):} Glosario técnico de respaldo con definiciones concisas por si necesitas repasar algún término o responder preguntas del docente.}
+
+% ==================== DIAPOSITIVA 01 ====================
+\slideheader{01}{Portada: Clasificación Supervisada en Radiografías Panorámicas}{0:00 -- 0:30 ($\sim$30 s)}{Título institucional, resumen del proyecto, los 4 indicadores clave (655 radiografías, 4,666 ROIs, 45 variables, 91.21\,\% de exactitud) y enlace al repositorio en GitHub.}
+
+\cue{Voz firme, ritmo pausado, mirada al frente. Mantén la presentación en pantalla completa.}
+
+Estimado ingeniero, buenas tardes \cue{o buenos días}. Mi nombre es \key{Sheyla Maryori [tus apellidos]}, estudiante de la Escuela Profesional de Odontología de la Universidad Nacional del Altiplano.
+
+En esta sustentación voy a presentar el proyecto del curso de Inteligencia Artificial titulado: \key{``Clasificación Supervisada de Hallazgos Clínicos en Radiografías Panorámicas Dentales''}, desarrollado íntegramente bajo la metodología \key{KDD} (\textit{Knowledge Discovery in Databases}).
+
+En este trabajo construimos y comparamos rigurosamente los tres algoritmos exigidos: \key{Árbol de Decisión}, \key{Random Forest} y \key{Red Neuronal Artificial Perceptrón Multicapa (MLP)}, para clasificar automáticamente cuatro hallazgos odontológicos: \key{Obturaciones, Implantes, Caries y Dientes Impactados}.
+
+\cue{Señalar brevemente la franja de cuatro cifras en la parte inferior de la portada.}
+
+Como panorama general, partimos de \key{655 radiografías panorámicas únicas}, de las cuales obtuvimos \key{4,666 regiones de interés válidas}, extrajimos \key{45 características radiómicas} por cada recorte y evaluamos los tres modelos sobre una misma partición \key{80--20 libre de fuga de datos}, logrando un \key{91.21\,\% de exactitud} con nuestra Red Neuronal MLP. Todo el código, el dataset y el informe están publicados en el repositorio de GitHub indicado en pantalla.
+
+\cue{Avanzar a la Diapositiva 02.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Cifras ancla:} 655 radiografías únicas $\cdot$ 4,666 ROIs $\cdot$ 45 variables radiómicas $\cdot$ 91.21\,\% de exactitud (MLP).\\
+  \textbf{Transición:} \textit{``Para empezar, veamos cuál es el problema clínico que resuelve este sistema...''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 02 ====================
+\slideheader{02}{Problema Clínico, Clases Objetivo y 5 Casos de Uso}{0:30 -- 1:15 ($\sim$45 s)}{Planteamiento del problema clínico, las 4 clases objetivo (\textit{Fillings, Implant, Cavity, Impacted Tooth}) y los 5 casos de uso en odontología.}
+
+Para empezar, ¿por qué es importante automatizar el análisis de radiografías panorámicas? En odontología, la ortopantomografía nos permite evaluar tejidos duros y blandos en una sola toma; sin embargo, su lectura manual toma tiempo y está expuesta a la fatiga visual y a la variabilidad de criterio entre distintos clínicos.
+
+\cue{Recorrer visualmente las 4 tarjetas centrales de izquierda a derecha.}
+
+Nuestro modelo aprende a clasificar cuatro hallazgos de alta relevancia diagnóstica:
+\begin{itemize}[leftmargin=16pt, itemsep=3pt, topsep=2pt]
+  \item \key{Fillings (Obturaciones o curaciones):} restauraciones coronarias como amalgamas o resinas que se ven muy claras —es decir, con alta radiopacidad— sobre la corona del diente.
+  \item \key{Implant (Implantes dentales):} fijaciones metálicas intraóseas, de geometría vertical y bordes muy definidos y brillantes.
+  \item \key{Cavity (Caries):} lesiones por desmineralización que, por el contrario, aparecen como zonas oscuras o radiolúcidas.
+  \item \key{Impacted Tooth (Dientes impactados):} piezas retenidas, normalmente terceros molares ubicados en la parte posterior de la arcada y con angulación inclinada u horizontal.
+\end{itemize}
+
+\cue{Señalar la fila inferior de los 5 casos de uso.}
+
+Un clasificador de este tipo impacta directamente en cinco escenarios reales: primero, como apoyo rápido en la \key{práctica clínica dental}; segundo, en la \key{educación odontológica}, dando retroalimentación inmediata a los estudiantes en prácticas de radiología en la UNA Puno; tercero, en la \key{teleodontología} para comunidades rurales del Altiplano donde no hay especialistas; cuarto, en la auditoría objetiva de \key{seguros dentales}; y quinto, en la \key{investigación epidemiológica} a gran escala.
+
+\cue{Avanzar a la Diapositiva 03.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Recordatorio técnico:} \textit{Radiopaco} = claro/blanco (metal, obturación, esmalte denso); \textit{Radiolúcido} = oscuro (caries, aire, tejido blando).\\
+  \textbf{Transición:} \textit{``Veamos ahora cómo estructuramos la metodología KDD para resolver el reto técnico de estas imágenes.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 03 ====================
+\slideheader{03}{Flujo Completo KDD: De Detección de Objetos a Clasificación}{1:15 -- 2:00 ($\sim$45 s)}{Figura 1 (diagrama de las 5 fases KDD) y dos bloques inferiores: \textit{El Reto Técnico Original} y \textit{Nuestra Solución Metodológica}.}
+
+Para desarrollar el proyecto de forma ordenada y reproducible, seguimos las cinco fases clásicas del proceso \key{KDD} propuestas por Fayyad y colaboradores en 1996, tal como se resume en la \key{Figura 1}: \key{Selección, Preprocesamiento, Transformación, Minería de Datos y Evaluación}.
+
+\cue{Señalar el bloque inferior izquierdo (El Reto Técnico Original).}
+
+Al auditar los datos nos encontramos con un reto técnico fundamental: el conjunto de datos original proviene de un esquema de \key{detección de objetos} diseñado para arquitecturas como YOLO o SSD. Eso significa que en una sola radiografía panorámica conviven varias patologías mezcladas al mismo tiempo; de hecho, \key{774 de las 1,269 imágenes} contienen más de una clase distinta. En cambio, los tres modelos tabulares exigidos —Árbol de Decisión, Random Forest y MLP— necesitan entradas estructuradas donde cada registro corresponda a una única clase.
+
+\cue{Señalar el bloque inferior derecho (Nuestra Solución Metodológica).}
+
+Nuestra solución metodológica resolvió esa brecha con total rigor: primero recortamos cada caja anotada como una \key{región de interés individual o ROI}, con una sola etiqueta clínica; luego depuramos todos los duplicados aumentados; y finalmente transformamos cada recorte en un \key{vector numérico de 45 variables radiómicas interpretables}. De ese modo, los tres modelos compiten exactamente sobre la misma tabla y bajo la misma partición 80--20.
+
+\cue{Avanzar a la Diapositiva 04.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Punto que valora mucho un ingeniero:} explicas claramente por qué no podías meter imágenes multietiqueta crudas a un Árbol o Random Forest y cómo diseñaste el paso de \textit{detección de objetos} a \textit{clasificación supervisada tabular}.\\
+  \textbf{Transición:} \textit{``Pasemos ahora a la Fase 1 de Selección para ver el inventario exacto del dataset original.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 04 ====================
+\slideheader{04}{Fase 1 KDD: Auditoría del Corpus Original y Ejemplos de ROIs}{2:00 -- 2:45 ($\sim$45 s)}{Tabla de inventario crudo (\code{train/}, \code{valid/}, \code{test/}), estructura de \code{\_annotations.csv}, hallazgo en \code{train/} y Figura 2 con ejemplos recortados.}
+
+En la \key{Fase 1 de Selección}, consolidamos las tres carpetas originales del repositorio: \code{train}, \code{valid} y \code{test}. Como muestra la tabla de la izquierda, el corpus crudo contenía \key{1,269 archivos JPG} en escala de grises de resolución uniforme de \key{512 por 256 píxeles}, acompañados por sus archivos \code{\_annotations.csv} con \key{9,283 recuadros etiquetados}.
+
+Cada fila del CSV registra el nombre del archivo, sus dimensiones, la clase clínica y las cuatro coordenadas del rectángulo o \textit{bounding box}: \code{xmin}, \code{ymin}, \code{xmax} y \code{ymax}. Al auditar los identificadores de paciente, confirmamos primero que había \key{cero pacientes compartidos} entre las tres carpetas originales.
+
+\cue{Señalar el recuadro inferior izquierdo (Hallazgo clave en train/).}
+
+Sin embargo, descubrimos un detalle crítico dentro de la carpeta \code{train}: aunque contenía \key{1,075 archivos de imagen}, en realidad correspondían a solo \key{461 radiografías únicas}. ¿Por qué? Porque cada paciente había sido replicado entre dos y tres veces mediante \textit{data augmentation}, aplicando espejo horizontal y volteo vertical de cabeza. Sumando las \key{121} radiografías de \code{valid} y las \key{73} de \code{test}, nuestro universo real es de \key{655 radiografías únicas}.
+
+\cue{Señalar la Figura 2 a la derecha.}
+
+En la \key{Figura 2} podemos ver un ejemplo real: arriba, una radiografía panorámica con varios hallazgos simultáneos encerrados en cajas de color; y abajo, los recortes individuales o ROIs de las cuatro clases, donde ya a simple vista se aprecian sus diferencias de brillo, forma y orientación.
+
+\cue{Avanzar a la Diapositiva 05.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Cifras ancla:} 1,269 JPG crudos $\rightarrow$ 655 radiografías únicas (461 + 121 + 73) $\cdot$ 9,283 recuadros iniciales $\cdot$ 512$\times$256 px.\\
+  \textbf{Transición:} \textit{``Ese hallazgo de las copias aumentadas nos llevó directamente a una limpieza estricta en la Fase 2.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 05 ====================
+\slideheader{05}{Fase 2 KDD: Limpieza Anti-Fuga y 4,666 Recortes (ROIs)}{2:45 -- 3:35 ($\sim$50 s)}{Franja de 4 KPIs ($-614$ copias, $-4$ cajas, 655 radiografías, 4,666 ROIs), explicación del \textit{data leakage}, auditoría de calidad y conteo por clase en \code{recortes/}.}
+
+En la \key{Fase 2 de Preprocesamiento y Limpieza}, ejecutamos una auditoría rigurosa resumida en los cuatro indicadores superiores.
+
+Primero, \key{eliminamos las 614 copias aumentadas} de la carpeta \code{train}. Este paso es metodológicamente decisivo: si hubiéramos mezclado las copias repetidas antes de hacer nuestra partición 80--20, la radiografía original de un paciente podría caer en entrenamiento y su copia en espejo o volteada caería en prueba. Eso generaría \key{fuga de datos o \textit{data leakage}}, inflando artificialmente las métricas. Al quedarnos con una única versión canónica en orientación anatómica derecha por cada identificador base, obtuvimos las \key{655 radiografías limpias} con 4,670 recuadros.
+
+\cue{Señalar el bloque derecho (Auditoría de calidad y carpeta recortes/).}
+
+Segundo, verificamos la integridad estructural: hallamos \key{cero valores nulos} y \key{cero coordenadas fuera de rango}. No obstante, sí detectamos y eliminamos \key{4 cajas delimitadoras corruptas} cuyo ancho o alto era menor a 5 píxeles —incluyendo un registro defectuoso de \key{altura cero} y artefactos de 1 por 2 píxeles—.
+
+Con ello consolidamos exactamente \key{4,666 recortes válidos}, cifra que supera en más de \key{23 veces} el mínimo de 200 registros pedido en la rúbrica. Todos estos 4,666 recortes se guardaron físicamente en la carpeta \code{recortes/}, organizados por clase: \key{3,054 Obturaciones}, \key{1,045 Implantes}, \key{313 Caries} y \key{254 Dientes Impactados}.
+
+\cue{Avanzar a la Diapositiva 06.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Cifras ancla:} $-614$ copias aumentadas $\cdot$ $-4$ cajas corruptas $\cdot$ 655 radiografías $\cdot$ 4,666 ROIs válidos.\\
+  \textbf{Transición:} \textit{``Ahora bien, ¿cómo convertimos esos 4,666 recortes de imagen en datos numéricos que entiendan nuestros modelos?''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 06 ====================
+\slideheader{06}{Fase 3 KDD: 45 Características Radiómicas por Recorte}{3:35 -- 4:30 ($\sim$55 s)}{6 tarjetas de los bloques radiómicos (total 45 variables) y tabla de muestra real del archivo \code{dataset\_radiografias\_features.csv}.}
+
+En la \key{Fase 3 de Transformación}, en lugar de aplanar píxeles crudos —que pierden interpretación clínica y son muy sensibles a pequeños desplazamientos—, implementamos ingeniería de características radiómicas. Así, cada uno de los 4,666 recortes fue transformado en un \key{vector de 45 variables numéricas} agrupadas en seis bloques complementarios:
+
+\cue{Recorrer brevemente los 6 bloques de arriba hacia abajo.}
+
+\begin{enumerate}[leftmargin=16pt, itemsep=2.5pt, topsep=2pt]
+  \item \key{Intensidad y radiopacidad (13 variables):} media de gris, percentiles, rango intercuartílico y la proporción de píxeles radiopacos ($\ge 200$), muy radiopacos ($\ge 230$) y radiolúcidos ($\le 80$).
+  \item \key{Contraste local y perfil vertical (8 variables):} compara el brillo del diente contra un marco vecino de 10 píxeles, mide la diferencia entre centro y borde, y divide el recorte en cuatro bandas verticales.
+  \item \key{Textura GLCM (5 variables):} calcula contraste, homogeneidad, energía, correlación y entropía sobre la Matriz de Co-ocurrencia de Niveles de Gris de Haralick en una matriz estandarizada de 32 por 32 píxeles.
+  \item \key{Gradientes de Sobel (8 variables):} mide la fuerza y la dirección de los bordes en 0, 45, 90 y 135 grados, además de la razón entre bordes verticales y horizontales (\code{razon\_bordes\_vh}).
+  \item \key{Micro-textura LBP (3 variables):} Patrones Binarios Locales de 8 vecinos para distinguir superficies metálicas lisas de tejido óseo rugoso.
+  \item \key{Geometría y ubicación anatómica (8 variables):} ancho, alto, relación de aspecto y distancia horizontal al centro de la arcada (\code{dist\_centro\_x}).
+\end{enumerate}
+
+En la tabla inferior vemos una muestra real de nuestro archivo final \code{dataset\_radiografias\_features.csv}: \key{4,666 filas por 45 variables numéricas más la clase}, con cero valores nulos ni infinitos. Nótese, por ejemplo, cómo la Caries presenta una proporción radiopaca de apenas \key{0.117}, frente a \key{0.620} en el Implante.
+
+\cue{Avanzar a la Diapositiva 07.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Resumen mental rápido:} 13 intensidad + 8 contraste + 5 GLCM + 8 Sobel + 3 LBP + 8 geometría = \textbf{45 variables}.\\
+  \textbf{Transición:} \textit{``Con la matriz tabular lista, aplicamos la partición 80--20 obligatoria y el escalamiento.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 07 ====================
+\slideheader{07}{Partición 80--20 Agrupada por Paciente y Estandarización}{4:30 -- 5:10 ($\sim$40 s)}{Figura 3 (desbalanceo de clases y verificación de estratificación 80--20), tabla numérica Train vs. Test y recuadro de controles estadísticos.}
+
+Para cumplir estrictamente con la \key{partición 80\,\% entrenamiento y 20\,\% prueba} exigida en el proyecto, no utilizamos una división aleatoria simple, porque varios recortes pertenecen a la misma radiografía. En su lugar, aplicamos \key{\code{StratifiedGroupKFold}} con cinco particiones y semilla fija 42, agrupando por identificador de paciente.
+
+\cue{Señalar la Figura 3 arriba y la tabla inferior izquierda.}
+
+Como certifica la \key{Figura 3} y la tabla de verificación, obtuvimos exactamente \key{3,733 muestras de entrenamiento} —que corresponden a \key{520 radiografías}— y \key{933 muestras de prueba} —provenientes de \key{135 radiografías inéditas}—, garantizando \key{cero radiografías compartidas} entre entrenamiento y prueba. Además, las proporciones de las cuatro clases se mantuvieron prácticamente idénticas en ambos subconjuntos: alrededor de \key{65.5\,\% Obturaciones}, \key{22.4\,\% Implantes}, \key{6.7\,\% Caries} y \key{5.4\,\% Dientes Impactados}.
+
+\cue{Señalar el recuadro inferior derecho (Controles Estadísticos Aplicados).}
+
+Finalmente, codificamos las cuatro clases con \code{LabelEncoder} y aplicamos estandarización Z-score mediante \key{\code{StandardScaler}}, ajustado \key{exclusivamente sobre el 80\,\% de entrenamiento} para evitar cualquier fuga estadística hacia el conjunto de prueba. Este escalamiento es indispensable para que la Red Neuronal converja adecuadamente.
+
+\cue{Avanzar a la Diapositiva 08.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Cifras ancla:} Train = 3,733 (80\,\%, 520 rad.) $\cdot$ Test = 933 (20\,\%, 135 rad.) $\cdot$ 0 pacientes compartidos.\\
+  \textbf{Transición:} \textit{``Antes de entrenar los modelos, revisemos el análisis exploratorio de nuestras variables.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 08 ====================
+\slideheader{08}{Análisis Exploratorio: Violines, Correlación y PCA 2D}{5:10 -- 5:55 ($\sim$45 s)}{Tres gráficas lado a lado: Figura 4 (diagramas de violín), Figura 5 (matriz de correlación de Pearson) y Figura 6 (proyección PCA 2D en Train y Test).}
+
+Antes de modelar, realizamos un análisis exploratorio visual para verificar si nuestras 45 características tenían verdadera coherencia odontológica.
+
+\cue{Señalar las tres figuras de izquierda a derecha conforme las mencionas.}
+
+En la \key{Figura 4}, los diagramas de violín confirman exactamente lo que dicta la semiología radiográfica: las \key{Caries} exhiben los niveles más bajos de gris, una proporción radiopaca cercana a cero y el menor contraste GLCM; los \key{Implantes} registran la mayor radiopacidad y contraste de textura; y los \key{Dientes Impactados} se separan nítidamente en la geometría, con una relación de aspecto cercana a uno —por estar inclinados— y las mayores distancias al centro de la arcada, al ser mayormente terceros molares posteriores.
+
+En la \key{Figura 5}, el mapa de calor de Pearson valida la estructura física de los datos: la media de gris correlaciona fuertemente con la proporción radiopaca ($r = 0.72$), mientras que las variables geométricas tienen correlaciones muy bajas con la intensidad ($|r| \le 0.14$). Esto demuestra que la geometría aporta información ortogonal y no redundante.
+
+Por último, en la \key{Figura 6}, la proyección lineal \key{PCA en dos dimensiones} captura el \key{40.1\,\% de la varianza}, pero muestra un solapamiento notable entre las clases en el plano lineal. Esto nos anticipa que algoritmos capaces de trazar fronteras no lineales en 45 dimensiones, como Random Forest y la Red Neuronal, superarán a un árbol simple.
+
+\cue{Avanzar a la Diapositiva 09.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Idea clave:} Violines = coherencia clínica $\cdot$ Pearson = geometría ortogonal ($|r|\le 0.14$) $\cdot$ PCA 2D = clases no linealmente separables.\\
+  \textbf{Transición:} \textit{``Con este diagnóstico exploratorio, pasamos a la Fase 4 de Minería de Datos.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 09 ====================
+\slideheader{09}{Fase 4 KDD: Los 3 Modelos Obligatorios y Calibración Interna}{5:55 -- 6:50 ($\sim$55 s)}{Tres tarjetas de configuración (Árbol de Decisión, Random Forest y Red Neuronal MLP) y Figura 7 con las curvas de validación cruzada interna y convergencia.}
+
+En la \key{Fase 4 de Minería de Datos}, entrenamos y calibramos los tres algoritmos obligatorios. Para no tocar jamás el 20\,\% de prueba durante la búsqueda de hiperparámetros, aplicamos \key{validación cruzada interna de 4 particiones} agrupada por paciente únicamente dentro del 80\,\% de entrenamiento, tal como evidencia la \key{Figura 7}.
+
+\cue{Señalar cada tarjeta y su curva correspondiente en la Figura 7.}
+
+\begin{itemize}[leftmargin=16pt, itemsep=4pt, topsep=2pt]
+  \item \key{Primero, Árbol de Decisión:} en el panel izquierdo comparamos los criterios de impureza \key{Gini frente a Entropía} variando la profundidad de 3 a 15. Elegimos \key{Gini} con profundidad máxima \key{9} y mínimo \key{8 muestras por hoja} —generando 111 hojas—, ya que alcanzó mayor F1-macro en validación cruzada (\key{0.7671} frente a \key{0.7627} con Entropía) y evita calcular logaritmos en cada corte.
+  \item \key{Segundo, Random Forest:} en el panel central evaluamos entre 25 y 400 árboles. Fijamos \key{300 árboles} bajo el esquema de \textit{bagging} con muestras \textit{bootstrap}, criterio Gini, profundidad máxima \key{16}, mínimo 2 muestras por hoja y \code{max\_features='sqrt'} —alrededor de 6 variables al azar por división—, reduciendo así la varianza del árbol único.
+  \item \key{Tercero, Red Neuronal Artificial (MLP):} tras comparar varias topologías, seleccionamos la arquitectura \key{45 $\rightarrow$ 64 $\rightarrow$ 32 $\rightarrow$ 4}, con dos capas ocultas, activación \key{ReLU}, salida probabilística \key{Softmax}, optimizador \key{Adam}, regularización L2 ($\alpha = 0.001$) y parada temprana (\textit{early stopping}). Como muestra el panel derecho, la pérdida de entropía cruzada descendió suavemente hasta \key{0.1286} en \key{50 épocas}, estabilizando la validación interna alrededor del 90\,\% sin señales de sobreentrenamiento.
+\end{itemize}
+
+\cue{Avanzar a la Diapositiva 10.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Hiperparámetros clave:} Árbol (Gini, depth=9, 111 hojas) $\cdot$ RF (300 árboles, depth=16) $\cdot$ MLP (45--64--32--4, ReLU, Adam, 50 épocas).\\
+  \textbf{Transición:} \textit{``Veamos ahora cómo se desempeñaron los tres modelos al enfrentarse al conjunto de prueba intacto.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 10 ====================
+\slideheader{10}{Fase 5 KDD: Resultados Globales en Prueba (20\,\%, n = 933)}{6:50 -- 7:35 ($\sim$45 s)}{Tabla comparativa global de los 3 modelos (Train, Test, Brecha, Precision, Recall, F1-Macro, F1-Weighted) y Figura 9 (gráficas de barras comparativas).}
+
+En la \key{Fase 5 de Evaluación}, medimos los tres modelos ya entrenados sobre exactamente las mismas \key{933 regiones de prueba} pertenecientes a 135 radiografías nunca vistas.
+
+\cue{Señalar fila por fila la tabla superior y luego los gráficos de la Figura 9.}
+
+Los resultados muestran una progresión ascendente y consistente en absolutamente todas las métricas:
+\begin{itemize}[leftmargin=16pt, itemsep=3.5pt, topsep=2pt]
+  \item El \key{Árbol de Decisión} estableció una línea base interpretable de \key{84.14\,\% de exactitud} en prueba y \key{76.81\,\% de F1-score macro}.
+  \item \key{Random Forest}, al promediar 300 árboles, dio un salto importante de casi cinco puntos porcentuales, llegando a \key{88.96\,\% de exactitud} y \key{83.38\,\% de F1-score macro}.
+  \item Y la \key{Red Neuronal MLP} resultó claramente ganadora en toda la tabla, alcanzando \key{91.21\,\% de exactitud}, \key{89.33\,\% de precisión macro}, \key{84.06\,\% de sensibilidad macro}, \key{86.41\,\% de F1-score macro} y \key{91.04\,\% de F1-score ponderado}.
+\end{itemize}
+
+Pero hay un dato técnico que considero igual de importante para un ingeniero: observen la columna \key{Brecha} entre entrenamiento y prueba. Mientras Random Forest memorizó el entrenamiento con 99.06\,\% y bajó a 88.96\,\% —una brecha de \key{+10.10 puntos porcentuales}—, la Red Neuronal MLP obtuvo 93.57\,\% en entrenamiento frente a 91.21\,\% en prueba: una brecha de apenas \key{+2.36 puntos}, demostrando la mejor capacidad de generalización.
+
+\cue{Avanzar a la Diapositiva 11.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Escalera clave:} Árbol 84.14\,\% $\rightarrow$ Random Forest 88.96\,\% $\rightarrow$ \textbf{MLP 91.21\,\%} (F1-macro 86.41\,\%, brecha solo +2.36 pp).\\
+  \textbf{Transición:} \textit{``Analicemos ahora en qué clases exactas acierta y se equivoca cada algoritmo mediante las matrices de confusión.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 11 ====================
+\slideheader{11}{Matrices de Confusión y Sensibilidad por Hallazgo Clínico}{7:35 -- 8:15 ($\sim$40 s)}{Figura 8 (las 3 matrices de confusión lado a lado), tabla de F1 por clase y recuadro de análisis clínico con MLP balanceado.}
+
+En la \key{Figura 8} comparamos las tres matrices de confusión sobre las 933 pruebas. En la diagonal principal —que representa los aciertos por clase— observamos cómo la \key{Red Neuronal MLP} logra:
+\begin{itemize}[leftmargin=16pt, itemsep=2.5pt, topsep=2pt]
+  \item \key{95.74\,\% de sensibilidad} y \key{93.98\,\% de F1} en \key{Obturaciones};
+  \item \key{88.24\,\% de sensibilidad} y \key{90.00\,\% de F1} en \key{Diente Impactado};
+  \item y \key{86.12\,\% de sensibilidad} y \key{87.80\,\% de F1} en \key{Implantes}, reduciendo casi a la mitad las confusiones de implantes con obturaciones frente al árbol único —de 52 casos a solo 27—.
+\end{itemize}
+
+Por otro lado, en \key{Caries} —que cuenta con solo 62 muestras en prueba— Random Forest alcanzó un F1 ligeramente superior de \key{74.14\,\%} frente a \key{73.87\,\%} del MLP, y los principales errores se deben a lesiones cariosas pequeñas o de bajo contraste confundidas con obturaciones.
+
+\cue{Señalar el recuadro inferior derecho (Análisis Clínico de Tamizaje).}
+
+Pensando en el uso odontológico preventivo —donde pasar por alto una caries activa es más riesgoso que revisar una falsa alarma—, hicimos una prueba complementaria entrenando el mismo MLP con pesos balanceados (\code{sample\_weight='balanced'}). Con ese ajuste, la sensibilidad en \key{Caries subió de 66.1\,\% a 82.3\,\%} y en \key{Dientes Impactados llegó a 90.2\,\%}, manteniendo 88.1\,\% de exactitud global. Esto demuestra que el modelo puede calibrarse según la prioridad clínica de la consulta.
+
+\cue{Avanzar a la Diapositiva 12.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Dato diferenciador:} MLP balanceado eleva Recall de Caries de 66.1\,\% $\rightarrow$ \textbf{82.3\,\%} y Diente Impactado a \textbf{90.2\,\%}.\\
+  \textbf{Transición:} \textit{``Para transformar estos resultados en conocimiento clínico explicable, veamos qué variables pesaron más.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 12 ====================
+\slideheader{12}{Interpretabilidad Clínica: Top 15 Variables (Random Forest)}{8:15 -- 8:40 ($\sim$25 s)}{Tres bloques explicativos a la izquierda y Figura 10 a la derecha mostrando exclusivamente el ranking Top 15 de Random Forest.}
+
+Para abrir la ``caja negra'' y validar que el modelo realmente aprende criterios odontológicos, la \key{Figura 10} muestra exclusivamente el \key{Top 15 de características radiómicas más discriminativas} según Random Forest.
+
+\cue{Señalar las barras superiores de la Figura 10 y los tres bloques de la izquierda.}
+
+El ranking se organiza con total lógica clínica en tres dominios:
+\begin{enumerate}[leftmargin=16pt, itemsep=3pt, topsep=2pt]
+  \item \key{Orientación de bordes (Sobel):} encabezan la lista \code{razon\_bordes\_vh} con \key{7.97\,\%}, \code{ori\_0} con \key{7.43\,\%} y \code{ori\_90} con \key{4.77\,\%}, separando piezas verticales de terceros molares impactados inclinados y bordes rectos de implantes.
+  \item \key{Radiopacidad y contraste interno:} las variables \code{pct\_muy\_radiopaco} (\key{7.23\,\%}), \code{diff\_centro\_borde} (\key{6.68\,\%}) y \code{pct\_radiopaco} (\key{4.81\,\%}) discriminan los materiales metálicos y restauradores brillantes frente a caries oscuras.
+  \item \key{Geometría y ubicación anatómica:} \code{relacion\_aspecto} (\key{4.74\,\%}), \code{alto\_px} (\key{4.35\,\%}) y \code{dist\_centro\_x} (\key{2.94\,\%}) terminan de perfilar los implantes alargados y los molares retenidos posteriores.
+\end{enumerate}
+
+\cue{Avanzar a la Diapositiva 13.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Top 4 exacto:} \code{razon\_bordes\_vh} (7.97\,\%) $\cdot$ \code{ori\_0} (7.43\,\%) $\cdot$ \code{pct\_muy\_radiopaco} (7.23\,\%) $\cdot$ \code{diff\_centro\_borde} (6.68\,\%).\\
+  \textbf{Transición:} \textit{``Complementando este ranking, en la siguiente diapositiva visualizamos todas las reglas del Árbol de Decisión.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 13 ====================
+\slideheader{13}{Árbol de Decisión Completo — Criterio Gini (111 Hojas)}{8:40 -- 9:00 ($\sim$20 s)}{Figura 11 (árbol completo de profundidad 9 y 111 hojas con leyenda de colores por clase) y tres recuadros inferiores con reglas clave.}
+
+En la \key{Figura 11} desplegamos el \key{Árbol de Decisión completo} entrenado con criterio \key{Gini}, con todas sus ramas visibles —\key{profundidad máxima 9 y 111 hojas terminales}—, donde el color indica la clase mayoritaria de cada nodo: naranja para Caries, verde para Obturación, azul para Diente Impactado y magenta para Implante.
+
+\cue{Opcional: haz clic sobre la Figura 11 para abrir el zoom 220\,\% por 5 segundos si deseas mostrar el nodo raíz, luego cierra con Esc.}
+
+Destacan tres reglas muy claras en su estructura: primero, el \key{nodo raíz} evalúa la condición \code{razon\_bordes\_vh} $\le 2.36$, dividiendo las estructuras predominantemente verticales (63.6\,\%) de las horizontales o inclinadas (36.4\,\%). Segundo, ya en el \key{segundo nivel}, la regla \code{pct\_muy\_radiopaco} $\le 0.02$ logra aislar un nodo con \key{96\,\% de pureza para Caries}. Y tercero, los límites de poda (\code{max\_depth=9} y \code{min\_samples\_leaf=8}) evitan ramas ruidosas manteniendo una línea base totalmente auditable del 84.14\,\%.
+
+\cue{Avanzar a la Diapositiva 14.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Tip en video:} si abres el zoom de la Fig. 11, hazlo ágil ($\le 5$ s) para mantenerte dentro de los 9:30 min.\\
+  \textbf{Transición:} \textit{``Con esto llegamos a las conclusiones finales de nuestro trabajo.''}
+\end{apoyobox}
+
+% ==================== DIAPOSITIVA 14 ====================
+\slideheader{14}{Conclusiones Principales y Recursos Públicos}{9:00 -- 9:30 ($\sim$30 s)}{4 bloques numerados de conclusiones, recomendación del modelo MLP (45--64--32--4), datos de autora y enlace al repositorio en GitHub.}
+
+Para concluir, resumimos cuatro aportes principales de este proyecto:
+
+\begin{enumerate}[leftmargin=16pt, itemsep=3.5pt, topsep=2pt]
+  \item \key{Rigor metodológico KDD sin fuga de datos:} depurar las 614 copias aumentadas y las 4 cajas corruptas, junto con la partición 80--20 agrupada por paciente, aseguró una evaluación realista y reproducible sobre 4,666 recortes válidos.
+  \item \key{Superioridad comprobada de la Red Neuronal MLP:} nuestra arquitectura \key{45--64--32--4} superó claramente a Random Forest y al Árbol de Decisión, alcanzando \key{91.21\,\% de exactitud}, \key{86.41\,\% de F1-macro}, \key{91.04\,\% de F1-ponderado} y la menor brecha de sobreajuste (\key{+2.36 puntos porcentuales}), por lo que la recomendamos como modelo principal.
+  \item \key{Validez clínica y complementariedad:} las variables más influyentes coinciden con criterios radiológicos reales, y tanto Random Forest como el Árbol completo complementan al MLP como herramientas de auditoría explicable.
+  \item \key{Proyección práctica:} el sistema sienta una base sólida para el apoyo diagnóstico, la docencia en la UNA Puno y la teleodontología; como trabajo futuro proponemos ampliar la muestra de caries incipientes e integrar un detector automático de regiones.
+\end{enumerate}
+
+\cue{Señalar el enlace de GitHub en la esquina inferior derecha y sonreír con seguridad.}
+
+Todo el proyecto —el Jupyter Notebook ejecutado, el dataset de características, los 4,666 recortes, las 11 figuras y el informe completo en LaTeX y PDF— se encuentra disponible públicamente en el enlace de GitHub mostrado en pantalla. \key{Muchas gracias por su atención.}
+
+\begin{apoyobox}
+  \small
+  \textbf{Verificación final al detener grabación:} comprueba que la duración total del video sea \textbf{menor a 10:00 minutos} y que el audio se escuche limpio de principio a fin.
+\end{apoyobox}
+
+% ==================== ANEXO: GLOSARIO TECNICO RAPIDO ====================
+\newpage
+\begin{tcolorbox}[
+  enhanced,
+  colback=PanelBg,
+  colframe=RuleCol,
+  boxrule=0.6pt,
+  borderline west={3.5pt}{0pt}{Navy},
+  arc=2pt,
+  left=12pt, right=12pt, top=8pt, bottom=8pt,
+  after skip=8pt
+]
+  {\footnotesize\bfseries\color{Burgundy}ANEXO DE ESTUDIO Y RESPALDO}\\[3pt]
+  {\large\bfseries\color{InkStrong}Glosario Técnico Conciso (Por si el Ingeniero Hace Preguntas)}
+\end{tcolorbox}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{12.6cm}@{}}
+  \toprule
+  \textbf{Término técnico} & \textbf{Explicación clara y directa (cómo responder en 1 frase)} \\
+  \midrule
+  \key{Proceso KDD} & Metodología de 5 fases (Selección, Preprocesamiento, Transformación, Minería de Datos y Evaluación) para extraer conocimiento útil y reproducible desde datos crudos. \\[2.5pt]
+  \key{ROI y Bounding Box} & \textit{Bounding box} es el rectángulo $(x_{\min}, y_{\min}, x_{\max}, y_{\max})$ que marca un hallazgo; \textit{ROI} (\textit{Region of Interest}) es el recorte individual extraído de ese rectángulo. \\[2.5pt]
+  \key{Data Augmentation y Data Leakage} & \textit{Data augmentation} crea copias espejo o volteadas. Si no se eliminan antes del split 80--20, el mismo paciente queda en train y test (\textit{data leakage} o fuga de datos), inflando falsamente las métricas. \\[2.5pt]
+  \key{Radiopaco vs. Radiolúcido} & En escala de grises (0--255), \textit{radiopaco} (cercano a 255, blanco) corresponde a metal/obturaciones densas que bloquean rayos X; \textit{radiolúcido} (cercano a 0, oscuro) corresponde a caries o tejido blando. \\[2.5pt]
+  \key{Variables Radiómicas} & Vector numérico (45 variables) que cuantifica densidad, contraste local, textura, bordes y geometría de una imagen médica para alimentar modelos tabulares. \\[2.5pt]
+  \key{GLCM (Haralick)} & Matriz de Co-ocurrencia de Niveles de Gris que mide textura de segundo orden: contraste, homogeneidad, energía, correlación y entropía entre píxeles vecinos. \\[2.5pt]
+  \key{Gradientes de Sobel} & Filtro derivativo que detecta bordes y su orientación ($0^\circ, 45^\circ, 90^\circ, 135^\circ$). La razón vertical/horizontal (\code{razon\_bordes\_vh}) fue nuestra variable \#1 (7.97\,\%). \\[2.5pt]
+  \key{LBP (Patrones Binarios)} & Compara cada píxel con sus 8 vecinos en código binario de 8 bits para medir micro-textura (superficies lisas metálicas frente a tejido óseo rugoso). \\[2.5pt]
+  \key{StratifiedGroupKFold} & Partición 80--20 que preserva exactamente el porcentaje de cada clase (estratificación) y garantiza que todas las piezas de un mismo paciente queden juntas en train o en test (0 fuga). \\[2.5pt]
+  \key{StandardScaler (Z-score)} & Estandariza cada variable a media 0 y desviación 1 ($z = (x-\mu)/\sigma$), ajustándose solo en train; indispensable para que la Red Neuronal converja bien. \\[2.5pt]
+  \key{PCA 2D} & Análisis de Componentes Principales: proyecta las 45 variables a 2 ejes lineales (40.1\,\% de varianza) para visualizar si las clases son linealmente separables o requieren modelos no lineales. \\[2.5pt]
+  \key{Gini vs. Entropía} & Dos métricas de impureza para elegir cortes en árboles. Gini ($1 - \sum p_c^2$) resultó ligeramente superior en CV (0.7671 vs. 0.7627) y más rápido al evitar logaritmos. \\[2.5pt]
+  \key{Bagging y Random Forest} & Entrena 300 árboles independientes sobre muestras \textit{bootstrap} usando subconjuntos aleatorios de variables (\code{sqrt}) y decide por votación mayoritaria, reduciendo varianza. \\[2.5pt]
+  \key{MLP (ReLU, Softmax, Adam, L2, Early Stopping)} & Red neuronal \code{45--64--32--4}: \textit{ReLU} aporta no linealidad; \textit{Softmax} genera probabilidades; \textit{Adam} optimiza pesos; \textit{L2} ($\alpha=0.001$) regulariza y \textit{Early Stopping} detiene en la época óptima (50). \\[2.5pt]
+  \key{Accuracy vs. F1-Macro} & \textit{Accuracy} mide el acierto global; \textit{F1-Macro} promedia por igual las 4 clases (25\,\% cada una), siendo la métrica más exigente y justa cuando hay clases minoritarias como Caries. \\[2.5pt]
+  \key{Precision vs. Recall} & \textit{Precision} controla falsas alarmas (de lo predicho como Caries, cuánto era real); \textit{Recall} o sensibilidad mide cuántos casos reales detectó el modelo (crítico en tamizaje preventivo). \\
+  \bottomrule
+\end{tabular}
+}
+
+\end{document}
