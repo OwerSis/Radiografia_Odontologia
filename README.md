@@ -2,7 +2,8 @@
 
 **Universidad Nacional del Altiplano — Escuela Profesional de Odontología**  
 **Curso:** Inteligencia Artificial  
-**Autor(a):** Sheyla Maryori
+**Autor(a):** Zheyla Maryori Mamani CHoque
+
 
 ---
 
